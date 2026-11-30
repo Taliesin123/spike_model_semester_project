@@ -2,7 +2,7 @@
 
 \subsection{Multi-task spiked Wigner model}
 
-\begin{defn}[Multi-Task Spiked Wigner Model]\leavevmode\\
+\begin{defn}[Multi-Task Spiked Wigner Model]\label{def:spiked-wigner}\leavevmode\\
     Let $k\ge1$ be the number of tasks. For $l = 1,\dots,k$, let $\lambda_l \in \R$ be the signal-to-noise ratio of task $l$ and $\vect x_l \in \R^n$, with $\norm{\vect x_l} = 1$, its signal. The signals are correlated:
     \[
     \langle \vect{x_i},\vect{x_j}\rangle \xrightarrow[n\to\infty]{\text{a.s.}} \rho_{ij}, \qquad \text{with} \quad 0 \leq \rho_{ij} \leq 1, \quad \rho_{ii} = 1, \qquad i,j = 1,\dots,k.
@@ -15,26 +15,28 @@
     \begin{align}
         \rdmmat Y_l \, = \, \lambda_l \vect x_l \vect x_l^T + \rdmmat Z_l \, , \qquad l = 1,\dots,k.
     \end{align}
-    \noindent
-    The methods studied in this report all reduce to the spectrum of an observation of the form
+    For $k = 2$, we write $\rho := \rho_{12}$. The single-spike model is the case $k=1$, $\rdmmat Y = \lambda\,\vect x\vect x^T + \rdmmat Z$.
+\end{defn}
+\noindent
+The methods studied in this report all reduce to the spectrum of an observation built from these tasks, which we write in the following general form.
+
+\begin{defn}[Observation and signal matrix]\label{def:observation}\leavevmode\\
+    We consider observations of the form
     \begin{equation}
     \rdmmat Y := \rdmmat P + \rdmmat W + c \rdmmat I_n,
     \qquad
     \rdmmat P = \sum_{i,j = 1}^k \alpha_{ij} \vect x_i \vect x_j^\top, \quad \alpha_{ij} \geq 0,
     \label{eq:observation}
     \end{equation}
-    where $\rdmmat W$ is a Wigner matrix (the noise), $c \in \R$ is a shift, and $\rdmmat P$ is the signal matrix.
+    where $\rdmmat W$ is a Wigner matrix and $c \in \R$ is a shift. We call $\rdmmat P$ the \emph{noiseless} (or signal) matrix and $\rdmmat Y$ the \emph{noisy} matrix. In an orthonormal basis $\{\vect e_i\}_{i=1}^k$ of $\mathrm{span}(\vect x_1, \dots, \vect x_k)$, the signal matrix reads
+    \begin{equation}
+        \rdmmat P = \sum_{i,j = 1}^k \beta_{ij} \vect e_i \vect e_j^\top = \rdmmat E \rdmmat B \rdmmat E^T ,
+        \label{eq:PinE}
+    \end{equation}
+    with $\rdmmat B \in \R^{k\times k}$, $(\rdmmat B)_{ij} = \beta_{ij}$, and $\rdmmat E = (\vect e_1 \;\; \dots \;\; \vect e_k) \in \R^{n \times k}$.
 \end{defn}
 \noindent
-We call $\rdmmat P$ the \emph{noiseless} (or signal) matrix and $\rdmmat Y$ the \emph{noisy} matrix. $\rdmmat P$ is not observed, but it contains no randomness beyond the signals and can be diagonalised exactly; the spectrum of $\rdmmat Y$ is then obtained asymptotically from random matrix theory. For $k = 2$, we write $\rho := \rho_{12}$. The single-spike model is the case $k=1$, $\rdmmat Y = \lambda\,\vect x\vect x^T + \rdmmat Z$.
-
-\noindent
-The signals span a space of dimension $k$, in which $\rdmmat P$ can be expressed with an orthonormal basis $\{\vect e_i\}_{i=1}^k$ of span$(\vect x_1, \dots, \vect x_k)$:
-\begin{equation}
-    \rdmmat P = \sum_{i,j = 1}^k \beta_{ij} \vect e_i \vect e_j^\top = \rdmmat E \rdmmat B \rdmmat E^T
-    \label{eq:PinE}
-\end{equation}
-where $\rdmmat B \in \R^{k\times k}$ with $(\rdmmat B)_{ij} = \beta_{ij} \geq 0 $ and $\rdmmat E = (\vect e_1 \;\; \dots \;\; \vect e_k) \in \R^{n \times k}$. Since $\rdmmat P$ is built from $k$ rank-one signals, it has rank at most $k$ and $n-k$ zero eigenvalues. Its non-zero eigenvalues $\theta_l$ are the eigenvalues of $\rdmmat B$, and its eigenvectors are given by those of $\rdmmat B$:
+$\rdmmat P$ is not observed, but it contains no randomness beyond the signals and can be diagonalised exactly; the spectrum of $\rdmmat Y$ is then obtained asymptotically from random matrix theory. Since $\rdmmat P$ is built from $k$ rank-one signals, it has rank at most $k$ and $n-k$ zero eigenvalues. Its non-zero eigenvalues $\theta_l$ are the eigenvalues of $\rdmmat B$, and its eigenvectors are given by those of $\rdmmat B$:
 \[
 \rdmmat B \vect{\Tilde{v}}_l = \theta_l \vect{\Tilde{v}}_l \in \mathbb R^k,
 \qquad

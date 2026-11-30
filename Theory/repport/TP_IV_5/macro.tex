@@ -82,15 +82,15 @@
 
 \usepackage{thmtools}
 \declaretheorem[thmbox=M,name=Theorem,numberwithin=section]{theo}
-\declaretheorem[name=Proposition,thmbox=M,numberwithin=section]{prop}
-\declaretheorem[name=Lemma,thmbox=S,numberwithin=section]{lem}
+\declaretheorem[name=Proposition,thmbox=M,numberlike=theo]{prop}
+\declaretheorem[name=Lemma,thmbox=S,numberlike=theo]{lem}
 %\declaretheorem[name=Definition,thmbox=M,numberlike=theorem]{defn}
-\declaretheorem[name=Corollary,thmbox=M,numberwithin=section]{cor}
-\declaretheorem[name=Conjecture,thmbox=M,numberwithin=section]{con}
-\declaretheorem[name=Hypothesis,thmbox=S,numberwithin=section]{hyp}
+\declaretheorem[name=Corollary,thmbox=M,numberlike=theo]{cor}
+\declaretheorem[name=Conjecture,thmbox=M,numberlike=theo]{con}
+\declaretheorem[name=Hypothesis,thmbox=S,numberlike=theo]{hyp}
 \theoremstyle{definition}
 \newtheorem{exam}{Example}[section]
-\newtheorem{defn}{Definition}[section]
+\newtheorem{defn}[theo]{Definition}
 \newtheorem{rem}{Remark}[section]
 \newtheorem{exo}{Exercise}[section]
 \newtheorem{ass}{Assumption}[section]

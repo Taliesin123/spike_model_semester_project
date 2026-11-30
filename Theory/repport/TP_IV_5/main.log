@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.28)  28 NOV 2026 21:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.11.28)  30 NOV 2026 12:45
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -591,17 +591,11 @@ Package: thmbox 2005/04/24 v2.0 fancy theorem outlining
 \thmbox@dim=\dimen199
 )
 \c@theo=\count329
-\c@prop=\count330
-\c@lem=\count331
-\c@cor=\count332
-\c@con=\count333
-\c@hyp=\count334
-\c@exam=\count335
-\c@defn=\count336
-\c@rem=\count337
-\c@exo=\count338
-\c@ass=\count339
-\c@theorem=\count340
+\c@exam=\count330
+\c@rem=\count331
+\c@exo=\count332
+\c@ass=\count333
+\c@theorem=\count334
 
 
 ! LaTeX Error: Command \R already defined.
@@ -681,34 +675,9 @@ File: t1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 (/usr/local/texlive/2026/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count341
+\l__color_backend_stack_int=\count335
 )
-(./main.aux
-
-LaTeX Warning: Label `fig:loss_opt_naive' multiply defined.
-
-
-LaTeX Warning: Label `sub@fig:loss_opt_naive' multiply defined.
-
-
-LaTeX Warning: Label `fig:loss_opt_A' multiply defined.
-
-
-LaTeX Warning: Label `sub@fig:loss_opt_A' multiply defined.
-
-
-LaTeX Warning: Label `fig:loss_opt_B' multiply defined.
-
-
-LaTeX Warning: Label `sub@fig:loss_opt_B' multiply defined.
-
-
-LaTeX Warning: Label `fig:loss_opt' multiply defined.
-
-
-LaTeX Warning: Label `fig:placeholder' multiply defined.
-
-)
+(./main.aux)
 \openout1 = `main.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 10.
@@ -729,18 +698,19 @@ LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 10.
 LaTeX Font Info:    ... okay on input line 10.
 LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 10.
 LaTeX Font Info:    ... okay on input line 10.
- (/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
+
+(/usr/local/texlive/2026/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count342
+\scratchcounter=\count336
 \scratchdimen=\dimen256
 \scratchbox=\box64
-\nofMPsegments=\count343
-\nofMParguments=\count344
+\nofMPsegments=\count337
+\nofMParguments=\count338
 \everyMPshowfont=\toks42
-\MPscratchCnt=\count345
+\MPscratchCnt=\count339
 \MPscratchDim=\dimen257
-\MPnumerator=\count346
-\makeMPintoPDFobject=\count347
+\MPnumerator=\count340
+\makeMPintoPDFobject=\count341
 \everyMPtoPDFconversion=\toks43
 ) (/usr/local/texlive/2026/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
@@ -863,7 +833,7 @@ st/fonts/enc/dvips/lm/lm-mathsy.enc}{/usr/local/texlive/2026/texmf-dist/fonts/e
 nc/dvips/lm/lm-rm.enc}{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm
 -mathex.enc}]
 Package hyperref Info: bookmark level for unknown theo defaults to 0 on input l
-ine 50.
+ine 52.
 ) (./sections/4_general_results.tex
 LaTeX Font Info:    External font `lmex10' loaded for size
 (Font)              <12> on input line 1.
@@ -894,12 +864,8 @@ LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 3
 
 (/usr/local/texlive/2026/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-)
-Underfull \hbox (badness 10000) in paragraph at lines 44--46
-
- []
-
-) (./sections/5_naive-method.tex
+))
+(./sections/5_naive-method.tex
 Package hyperref Info: bookmark level for unknown prop defaults to 0 on input l
 ine 15.
  [4{/usr/local/texlive/2026/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]) (./sect
@@ -912,25 +878,27 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 170.
 
-
-Overfull \vbox (30.00885pt too high) detected at line 244
- []
-
-[5] [6] [7]) (./sections/6_numerics.tex
-<figures/heat_overlap_naive1_lam2=3.0_n=500.png, id=390, 505.89pt x 397.485pt>
+<figures/overlap_x1_vs_lam1.png, id=302, 505.89pt x 346.896pt>
+File: figures/overlap_x1_vs_lam1.png Graphic file (type png)
+<use figures/overlap_x1_vs_lam1.png>
+Package pdftex.def Info: figures/overlap_x1_vs_lam1.png  used on input line 189
+.
+(pdftex.def)             Requested size: 264.46837pt x 181.35031pt.
+[5] [6 <./figures/overlap_x1_vs_lam1.png>] [7] [8]) (./sections/6_numerics.tex
+<figures/heat_overlap_naive1_lam2=3.0_n=500.png, id=406, 505.89pt x 397.485pt>
 File: figures/heat_overlap_naive1_lam2=3.0_n=500.png Graphic file (type png)
 <use figures/heat_overlap_naive1_lam2=3.0_n=500.png>
 Package pdftex.def Info: figures/heat_overlap_naive1_lam2=3.0_n=500.png  used o
 n input line 6.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
-<figures/heat_overlap_A_lam2=3.0_mu=0.5_n=500.png, id=392, 505.89pt x 397.485pt
+<figures/heat_overlap_A_lam2=3.0_mu=0.5_n=500.png, id=407, 505.89pt x 397.485pt
 >
 File: figures/heat_overlap_A_lam2=3.0_mu=0.5_n=500.png Graphic file (type png)
 <use figures/heat_overlap_A_lam2=3.0_mu=0.5_n=500.png>
 Package pdftex.def Info: figures/heat_overlap_A_lam2=3.0_mu=0.5_n=500.png  used
  on input line 10.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
-<figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.png, id=393, 505.89pt x 397.485p
+<figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.png, id=408, 505.89pt x 397.485p
 t>
 File: figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.png Graphic file (type png)
 
@@ -938,13 +906,13 @@ File: figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.png Graphic file (type png)
 Package pdftex.def Info: figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.png  use
 d on input line 14.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
-<figures/heat_overlap_naive2_lam2=3.0_n=500.png, id=394, 505.89pt x 397.485pt>
+<figures/heat_overlap_naive2_lam2=3.0_n=500.png, id=409, 505.89pt x 397.485pt>
 File: figures/heat_overlap_naive2_lam2=3.0_n=500.png Graphic file (type png)
 <use figures/heat_overlap_naive2_lam2=3.0_n=500.png>
 Package pdftex.def Info: figures/heat_overlap_naive2_lam2=3.0_n=500.png  used o
 n input line 24.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
-<figures/heat_overlap_A2_lam2=3.0_mu=0.5_n=300.png, id=395, 505.89pt x 397.485p
+<figures/heat_overlap_A2_lam2=3.0_mu=0.5_n=300.png, id=410, 505.89pt x 397.485p
 t>
 File: figures/heat_overlap_A2_lam2=3.0_mu=0.5_n=300.png Graphic file (type png)
 
@@ -952,7 +920,7 @@ File: figures/heat_overlap_A2_lam2=3.0_mu=0.5_n=300.png Graphic file (type png)
 Package pdftex.def Info: figures/heat_overlap_A2_lam2=3.0_mu=0.5_n=300.png  use
 d on input line 28.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
-<figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.png, id=396, 505.89pt x 397.485p
+<figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.png, id=411, 505.89pt x 397.485p
 t>
 File: figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.png Graphic file (type png)
 
@@ -960,22 +928,25 @@ File: figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.png Graphic file (type png)
 Package pdftex.def Info: figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.png  use
 d on input line 32.
 (pdftex.def)             Requested size: 169.26363pt x 132.99605pt.
- [8 <./figures/heat_overlap_naive1_lam2=3.0_n=500.png> <./figures/heat_overlap_
-A_lam2=3.0_mu=0.5_n=500.png> <./figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.p
-ng>]
-<figures/phase_A_rho=0.6_n=2000_fullB.png, id=409, 722.7pt x 542.025pt>
+<figures/phase_A_rho=0.6_n=2000_fullB.png, id=412, 722.7pt x 542.025pt>
 File: figures/phase_A_rho=0.6_n=2000_fullB.png Graphic file (type png)
 <use figures/phase_A_rho=0.6_n=2000_fullB.png>
 Package pdftex.def Info: figures/phase_A_rho=0.6_n=2000_fullB.png  used on inpu
 t line 41.
 (pdftex.def)             Requested size: 264.46837pt x 198.34612pt.
-<figures/overlap_B_vs_lam1_rho=0.5_n=300.png, id=410, 505.89pt x 346.896pt>
+
+[9 <./figures/heat_overlap_naive1_lam2=3.0_n=500.png> <./figures/heat_overlap_A
+_lam2=3.0_mu=0.5_n=500.png> <./figures/heat_overlap_B1_lam2=3.0_mu=0.5_n=500.pn
+g> <./figures/heat_overlap_naive2_lam2=3.0_n=500.png> <./figures/heat_overlap_A
+2_lam2=3.0_mu=0.5_n=300.png> <./figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.p
+ng>]
+<figures/overlap_B_vs_lam1_rho=0.5_n=300.png, id=425, 505.89pt x 346.896pt>
 File: figures/overlap_B_vs_lam1_rho=0.5_n=300.png Graphic file (type png)
 <use figures/overlap_B_vs_lam1_rho=0.5_n=300.png>
 Package pdftex.def Info: figures/overlap_B_vs_lam1_rho=0.5_n=300.png  used on i
 nput line 48.
 (pdftex.def)             Requested size: 264.46837pt x 181.35031pt.
-<figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5_mu=0.5.png, id=411, 469
+<figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5_mu=0.5.png, id=426, 469
 .755pt x 325.215pt>
 File: figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5_mu=0.5.png Graphic
  file (type png)
@@ -983,146 +954,133 @@ File: figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5_mu=0.5.png Graphic
 Package pdftex.def Info: figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5
 _mu=0.5.png  used on input line 55.
 (pdftex.def)             Requested size: 264.46837pt x 183.09178pt.
- [9 <./figures/heat_overlap_naive2_lam2=3.0_n=500.png> <./figures/heat_overlap_
-A2_lam2=3.0_mu=0.5_n=300.png> <./figures/heat_overlap_B2_lam2=3.0_mu=0.5_n=300.
-png> <./figures/phase_A_rho=0.6_n=2000_fullB.png> <./figures/overlap_B_vs_lam1_
-rho=0.5_n=300.png>]
-<figures/phase_rho=0.3.png, id=424, 433.62pt x 361.35pt>
+<figures/phase_rho=0.3.png, id=427, 433.62pt x 361.35pt>
 File: figures/phase_rho=0.3.png Graphic file (type png)
 <use figures/phase_rho=0.3.png>
 Package pdftex.def Info: figures/phase_rho=0.3.png  used on input line 63.
 (pdftex.def)             Requested size: 169.26363pt x 141.05275pt.
-<figures/phase_method_A_rho=0.3_n=500_reps=3.png, id=425, 433.62pt x 361.35pt>
+<figures/phase_method_A_rho=0.3_n=500_reps=3.png, id=428, 433.62pt x 361.35pt>
 File: figures/phase_method_A_rho=0.3_n=500_reps=3.png Graphic file (type png)
 <use figures/phase_method_A_rho=0.3_n=500_reps=3.png>
 Package pdftex.def Info: figures/phase_method_A_rho=0.3_n=500_reps=3.png  used 
 on input line 67.
 (pdftex.def)             Requested size: 169.26363pt x 141.05275pt.
-<figures/phase_method_B_rho=0.3_n=500_reps=3.png, id=426, 433.62pt x 361.35pt>
+<figures/phase_method_B_rho=0.3_n=500_reps=3.png, id=429, 433.62pt x 361.35pt>
 File: figures/phase_method_B_rho=0.3_n=500_reps=3.png Graphic file (type png)
 <use figures/phase_method_B_rho=0.3_n=500_reps=3.png>
 Package pdftex.def Info: figures/phase_method_B_rho=0.3_n=500_reps=3.png  used 
 on input line 71.
 (pdftex.def)             Requested size: 169.26363pt x 141.05275pt.
-)
-(./sections/8_optimal_param.tex [10 <./figures/top_eig_A_old_vs_new_lam1=2.0_la
-m2=3.0_rho=0.5_mu=0.5.png> <./figures/phase_rho=0.3.png> <./figures/phase_metho
-d_A_rho=0.3_n=500_reps=3.png> <./figures/phase_method_B_rho=0.3_n=500_reps=3.pn
-g>]
+ [10 <./figures/phase_A_rho=0.6_n=2000_fullB.png> <./figures/overlap_B_vs_lam1_
+rho=0.5_n=300.png> <./figures/top_eig_A_old_vs_new_lam1=2.0_lam2=3.0_rho=0.5_mu
+=0.5.png>]) (./sections/8_optimal_param.tex
+pdfTeX warning (ext4): destination with the same identifier (name{defn.1}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.9 L
+     et $\hat{\vect x} \in \R^n$, $\norm{\hat{\vect x}} = 1$, be an estimato...
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\alpha' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\mu' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `subscript' on input line 64.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 64.
-
-[11]
+pdfTeX warning (ext4): destination with the same identifier (name{prop.2}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.21 ...[Evaluation losses in the large $n$ limit]
+                                                  \label{prop:losses}
+pdfTeX warning (ext4): destination with the same identifier (name{prop.3}) has 
+been already used, duplicate ignored
+<to be read again> 
+                   \relax 
+l.36 \begin{prop}[Noise terms]
+                              \label{prop:noise_terms} [11 <./figures/phase_rho
+=0.3.png> <./figures/phase_method_A_rho=0.3_n=500_reps=3.png> <./figures/phase_
+method_B_rho=0.3_n=500_reps=3.png>] [12]
+Package hyperref Info: bookmark level for unknown remark defaults to 0 on input
+ line 81.
 <figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0_lam2=2.0_rho=0.5_report
-.png, id=468, 316.7835pt x 315.579pt>
+.png, id=489, 316.7835pt x 315.579pt>
 File: figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0_lam2=2.0_rho=0.5_r
 eport.png Graphic file (type png)
 <use figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0_lam2=2.0_rho=0.5_re
 port.png>
 Package pdftex.def Info: figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0
-_lam2=2.0_rho=0.5_report.png  used on input line 96.
+_lam2=2.0_rho=0.5_report.png  used on input line 89.
 (pdftex.def)             Requested size: 169.26363pt x 168.6188pt.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <10> on input line 97.
+(Font)              <10> on input line 90.
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <7> on input line 97.
+(Font)              <7> on input line 90.
 <figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.png, i
-d=469, 316.7835pt x 315.579pt>
+d=490, 316.7835pt x 315.579pt>
 File: figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.p
 ng Graphic file (type png)
 <use figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.pn
 g>
 Package pdftex.def Info: figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2
-.0_rho=0.5_report.png  used on input line 102.
+.0_rho=0.5_report.png  used on input line 95.
 (pdftex.def)             Requested size: 169.26363pt x 168.6188pt.
 <figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.png, i
-d=470, 316.7835pt x 315.579pt>
+d=491, 316.7835pt x 315.579pt>
 File: figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.p
 ng Graphic file (type png)
 <use figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2.0_rho=0.5_report.pn
 g>
 Package pdftex.def Info: figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2
-.0_rho=0.5_report.png  used on input line 108.
+.0_rho=0.5_report.png  used on input line 101.
 (pdftex.def)             Requested size: 169.26363pt x 168.6188pt.
 <figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0.2_n=400_report.p
-ng, id=471, 453.3738pt x 224.5188pt>
+ng, id=494, 453.3738pt x 224.5188pt>
 File: figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0.2_n=400_rep
 ort.png Graphic file (type png)
 <use figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0.2_n=400_repo
 rt.png>
 Package pdftex.def Info: figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.
-0_rho=0.2_n=400_report.png  used on input line 122.
-(pdftex.def)             Requested size: 264.46837pt x 130.97467pt.
+0_rho=0.2_n=400_report.png  used on input line 116.
+(pdftex.def)             Requested size: 169.26363pt x 83.82434pt.
 <figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0_rho=0.2_n=400_report.p
-ng, id=472, 453.3738pt x 224.5188pt>
+ng, id=495, 453.3738pt x 224.5188pt>
 File: figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0_rho=0.2_n=400_rep
 ort.png Graphic file (type png)
 <use figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0_rho=0.2_n=400_repo
 rt.png>
 Package pdftex.def Info: figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.
-0_rho=0.2_n=400_report.png  used on input line 128.
-(pdftex.def)             Requested size: 264.46837pt x 130.97467pt.
+0_rho=0.2_n=400_report.png  used on input line 122.
+(pdftex.def)             Requested size: 169.26363pt x 83.82434pt.
 <figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0_lam2=2.0_n=400_report.p
-ng, id=473, 453.3738pt x 224.5188pt>
+ng, id=496, 453.3738pt x 224.5188pt>
 File: figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0_lam2=2.0_n=400_rep
 ort.png Graphic file (type png)
 <use figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0_lam2=2.0_n=400_repo
 rt.png>
 Package pdftex.def Info: figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0
-_lam2=2.0_n=400_report.png  used on input line 134.
-(pdftex.def)             Requested size: 264.46837pt x 130.97467pt.
- [12 <./figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0_lam2=2.0_rho=0.5
-_report.png> <./figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2.0_rho=0.
-5_report.png> <./figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2.0_rho=0
-.5_report.png>]
-<figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3_report.png, id=485, 436
+_lam2=2.0_n=400_report.png  used on input line 128.
+(pdftex.def)             Requested size: 169.26363pt x 83.82434pt.
+<figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3_report.png, id=497, 436
 .9926pt x 149.5989pt>
 File: figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3_report.png Graphic
  file (type png)
 <use figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3_report.png>
 Package pdftex.def Info: figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3
-_report.png  used on input line 144.
+_report.png  used on input line 138.
 (pdftex.def)             Requested size: 476.03984pt x 162.97281pt.
-<figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_report.png, id=486, 436
+<figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_report.png, id=498, 436
 .9926pt x 149.5989pt>
 File: figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_report.png Graphic
  file (type png)
 <use figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_report.png>
 Package pdftex.def Info: figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9
-_report.png  used on input line 151.
+_report.png  used on input line 140.
 (pdftex.def)             Requested size: 476.03984pt x 162.97281pt.
- [13 <./figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0.2_n=400_r
-eport.png> <./figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0_rho=0.2_n
-=400_report.png> <./figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0_lam2
-=2.0_n=400_report.png> <./figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.
-3_report.png>]) (./sections/name.tex) [14 <./figures/loss_study/heatmap_gap_nai
-ve_A_rho=0.5_0.7_0.9_report.png>] (./main.bbl) [15]
-(./sections/99_annexe.tex [16]
+ [13 <./figures/loss_study/loss_biased_naive_vs_alpha_lam1=3.0_lam2=2.0_rho=0.5
+_report.png> <./figures/loss_study/loss_biased_A_vs_mu_lam1=3.0_lam2=2.0_rho=0.
+5_report.png> <./figures/loss_study/loss_biased_B_vs_mu_lam1=3.0_lam2=2.0_rho=0
+.5_report.png> <./figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0
+.2_n=400_report.png> <./figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0
+_rho=0.2_n=400_report.png> <./figures/loss_study/loss_unbiased_tuned_vs_rho_lam
+1=3.0_lam2=2.0_n=400_report.png>])
+(./sections/name.tex) [14 <./figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2
+_0.3_report.png> <./figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_repo
+rt.png>] (./main.bbl) [15] (./sections/99_annexe.tex [16]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 113.
@@ -1131,60 +1089,47 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 (hyperref)                removing `math shift' on input line 113.
 
-[17]
-Package hyperref Info: bookmark level for unknown remark defaults to 0 on input
- line 183.
- [18] [19] [20] [21]
+[17] [18] [19] [20] [21]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 469.
+(hyperref)                removing `math shift' on input line 462.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 469.
+(hyperref)                removing `math shift' on input line 462.
 
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 505.
+(Font)              <9> on input line 498.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 526.
+(hyperref)                removing `math shift' on input line 519.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 526.
+(hyperref)                removing `math shift' on input line 519.
 
 [22]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 550.
+(hyperref)                removing `math shift' on input line 543.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 550.
+(hyperref)                removing `math shift' on input line 543.
 
-[23] [24] [25]
-! Missing { inserted.
-<to be read again> 
-                   \egroup 
-l.802 $\hat{\boldsymbol{x}}_A^\top \rdmmat _
-                                            A \hat{\boldsymbol{x}}_A = \thet...
-A left brace was mandatory here, so I've put one in.
-You might want to delete and/or insert some corrections
-so that I will find a matching right brace soon.
-(If you're confused by all this, try typing `I}' now.)
+[23] [24] [25] [26]
+Overfull \hbox (22.60507pt too wide) detected at line 853
+[][][][] \OT1/lmr/m/n/10.95 = \OML/lmm/m/it/10.95 m[] [] \OT1/lmr/m/n/10.95 + \
+OML/lmm/m/it/10.95 ^^L [] \OT1/lmr/m/n/10.95 + \OML/cmm/b/it/10.95 w\OML/lmm/m/
+it/10.95 ;  m[] \OT1/lmr/m/n/10.95 = \OMS/lmsy/m/n/10.95 h[]\OML/lmm/m/it/10.95
+ ; []\OMS/lmsy/m/n/10.95 i \OT1/lmr/m/n/10.95 = \OML/lmm/m/it/10.95 m[]m[] \OT1
+/lmr/m/n/10.95 + [] \OML/lmm/m/it/10.95 m[];  ^^L \OT1/lmr/m/n/10.95 = \OMS/lms
+y/m/n/10.95 h[]\OML/lmm/m/it/10.95 ; []\OMS/lmsy/m/n/10.95 i \OT1/lmr/m/n/10.95
+ = [] \OML/lmm/m/it/10.95 m[] \OMS/lmsy/m/n/10.95 ^^@ \OML/lmm/m/it/10.95 m[]m[
+]:
+ []
 
-! Missing } inserted.
-<inserted text> 
-                }
-l.802 ..._A = \theta\, s^2 = \theta - \theta^{-1}$
-                                                  , i.e.
-I've inserted something that you may have forgotten.
-(See the <inserted text> above.)
-With luck, this will get me unwedged. But if you
-really didn't forget anything, try typing `2' now; then
-my insertion and my current dilemma will both disappear.
-
-[26] [27]) [28] 
+[27]) [28] 
 enddocument/afterlastpage (AED): lastpage setting LastPage.
 (./main.aux)
  ***********
@@ -1195,20 +1140,17 @@ L3 programming layer <2026-01-19>
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
 
-
-LaTeX Warning: There were multiply-defined labels.
-
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 190C9E44E83FCCCF39C070EB6DF8617C;8761.
+(rerunfilecheck)             Checksum: 8026E63CAB24CDCFF68989E4E23B1996;8096.
  ) 
 Here is how much of TeX's memory you used:
- 17222 strings out of 467525
- 279399 string characters out of 5418981
- 703391 words of memory out of 5000000
- 45486 multiletter control sequences out of 15000+600000
+ 17252 strings out of 467525
+ 280156 string characters out of 5418981
+ 705096 words of memory out of 5000000
+ 45514 multiletter control sequences out of 15000+600000
  762653 words of font info for 170 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 80i,19n,82p,1298b,666s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 80i,19n,82p,1298b,650s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbsy10.pf
 b></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2026/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx8.pfb><
@@ -1228,20 +1170,21 @@ cal/texlive/2026/texmf-dist/fonts/type1/public/lm/lmmi7.pfb></usr/local/texlive
 /type1/public/lm/lmmib10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pu
 blic/lm/lmr10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr
 12.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr6.pfb></usr
-/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texli
-ve/2026/texmf-dist/fonts/type1/public/lm/lmr9.pfb></usr/local/texlive/2026/texm
-f-dist/fonts/type1/public/lm/lmri10.pfb></usr/local/texlive/2026/texmf-dist/fon
-ts/type1/public/lm/lmro10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/p
-ublic/lm/lmssbx10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm
-/lmsy10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy6.pfb
-></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/loca
-l/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy9.pfb></usr/local/texlive/2
-026/texmf-dist/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texli
-ve/2026/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (28 pages, 1989919 bytes).
+/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmr7.pfb></usr/local/texli
+ve/2026/texmf-dist/fonts/type1/public/lm/lmr8.pfb></usr/local/texlive/2026/texm
+f-dist/fonts/type1/public/lm/lmr9.pfb></usr/local/texlive/2026/texmf-dist/fonts
+/type1/public/lm/lmri10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/pub
+lic/lm/lmro10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lms
+sbx10.pfb></usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy10.pfb>
+</usr/local/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy6.pfb></usr/local
+/texlive/2026/texmf-dist/fonts/type1/public/lm/lmsy8.pfb></usr/local/texlive/20
+26/texmf-dist/fonts/type1/public/lm/lmsy9.pfb></usr/local/texlive/2026/texmf-di
+st/fonts/type1/public/amsfonts/symbols/msam10.pfb></usr/local/texlive/2026/texm
+f-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (28 pages, 2051899 bytes).
 PDF statistics:
- 919 PDF objects out of 1000 (max. 8388607)
- 772 compressed objects within 8 object streams
- 251 named destinations out of 1000 (max. 500000)
- 461 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 943 PDF objects out of 1000 (max. 8388607)
+ 792 compressed objects within 8 object streams
+ 253 named destinations out of 1000 (max. 500000)
+ 458 words of extra memory for PDF output out of 10000 (max. 10000000)
 

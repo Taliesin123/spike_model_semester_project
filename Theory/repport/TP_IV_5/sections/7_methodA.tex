@@ -177,12 +177,19 @@ The first-step estimator $\hat{\vect x}^{(1)}$ is the top eigenvector of $\rdmma
     \end{cases}
     \label{eq:lambda_max_Y1}
 \end{equation}
-To study the second step analytically, we replace $\hat{\vect x}^{(1)}$ by the unit vector with the same overlap,
+To study the second step analytically, we make the following \emph{modelling approximation}: we replace $\hat{\vect x}^{(1)}$ by the unit vector with the same overlap with $\vect x_1$,
 \begin{equation}
     \hat{\vect x}^{(1)}_{P_1} = m_1\vect x_1 + \sqrt{1-m_1^2}\,\vect x_3 ,
     \label{eq:x_hat_p1}
 \end{equation}
-where $\vect x_3$ is a unit vector orthogonal to $\vect x_1$, independent of $\rdmmat Z_2$.
+where $\vect x_3$ is a unit vector orthogonal to $\vect x_1$, independent of $\rdmmat Z_2$. In other words, the component of $\hat{\vect x}^{(1)}$ orthogonal to $\vect x_1$, a random direction that depends on $\rdmmat Z_1$ only, is replaced by an independent random direction. Figure~\ref{fig:overlap_x1_vs_lam1} supports this approximation: the top eigenvector of $\rdmmat A$ has the same overlap with $\vect x_1$ whether $\rdmmat A$ is built from the true first-step estimator $\hat{\vect x}^{(1)}$ or from $\hat{\vect x}^{(1)}_{P_1}$, and both agree with the theory of Section~\ref{sec:methodA}. Keeping only $m_1\vect x_1$, without the orthogonal component, deviates from it at large $\lambda_1$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{figures/overlap_x1_vs_lam1.png}
+    \caption{}
+    \label{fig:overlap_x1_vs_lam1}
+\end{figure}
 
 \subsubsection{The matrix}
 We evaluate the Hessian at the projector estimator $\hat{\vect x}^{(1)}_{P_1}$ of Eq.~\eqref{eq:x_hat_p1}. Since $\norm{\hat{\vect x}^{(1)}_{P_1}} = 1$, the Fisher matrix of Appendix~\ref{adix:fisher} gives
@@ -191,9 +198,10 @@ We evaluate the Hessian at the projector estimator $\hat{\vect x}^{(1)}_{P_1}$ o
     = \underbrace{\Lambda\,\hat{\vect x}^{(1)}_{P_1}\hat{\vect x}^{(1)\top}_{P_1} + \lambda_2\,\vect x_2\vect x_2^\top}_{\rdmmat P}
     + \underbrace{\rdmmat Z_2}_{\rdmmat W} + c\,\rdmmat I_n,
     \qquad
-    \Lambda = 2\mu_R\Big((\lambda_1-1)^2 + \frac1n\Big), \quad c = \frac{2\mu_R}{n} - 1 .
+    \Lambda = 2\mu_R(\lambda_1-1)^2, \quad c = - 1 .
     \label{eq:A_xP1}
 \end{equation}
+Here and below, we neglect the $O(1/n)$ term $\frac{1}{n}(\rdmmat I + \vect x\vect x^\top)$ of the Fisher matrix: it only shifts $\Lambda$ and $c$ by $2\mu_R/n$, which vanishes in the large $n$ limit. The simulations of Section~\ref{sec:numerics} use the full Fisher matrix.
 This is the form $\rdmmat A = \rdmmat P + \rdmmat W + c\,\rdmmat I_n$ of Section~\ref{sec:model}, with $k=3$: in the orthonormal basis $\vect e_1 = \vect x_1$, $\vect e_2$, $\vect e_3 = \vect x_3$, $\rdmmat P = \rdmmat E \rdmmat B \rdmmat E^T$ with the coefficients of Table~\ref{tab:beta_A} in Appendix~\ref{tab:coefficients_beta_A(xP1)}. Its explicit form in the large $n$ limit is given in Eq.~\eqref{eq:B_A_limit}.
 
 \subsubsection{Eigenvalues and eigenvectors}
@@ -272,11 +280,11 @@ In the $(\lambda_1, \lambda_2)$ plane, almost surely as $n\to\infty$, $\rdmmat A
 \end{itemize}
 \end{prop}
 \noindent
-The proof is given in Appendix~\ref{adix:phase_A}. Since $f_{01} \le 1 \le f_{12}$, two outliers require $\lambda_2 > 1$, and $\lambda_2 > 1$ guarantees at least one. Equivalently, solving $p(1) = 0$ for $\Lambda$, the top eigenvalue leaves the bulk ($\theta_1 > 1$) if and only if $\lambda_2 > 1$ or $\Lambda > \Lambda^*$, with
+The proof is given in Appendix~\ref{adix:phase_A}. Since $f_{01} \le 1 \le f_{12}$, two outliers require $\lambda_2 > 1$, and $\lambda_2 > 1$ guarantees at least one. Equivalently, solving $p(1) = 0$ for $\Lambda$, the top eigenvalue leaves the bulk ($\theta_1 > 1$) if and only if $\lambda_2 > 1$ or $\Lambda > \Lambda^*$, i.e.\ $\mu_R > \mu_R^*$, with
 \begin{equation}
     \Lambda^* = \frac{\lambda_2 - 1}{\lambda_2\,(1-m_1^2\rho^2) - 1},
     \qquad
-    \mu_R^* = \frac{\Lambda^*}{2\big((\lambda_1-1)^2 + \frac1n\big)} .
+    \mu_R^* = \frac{\Lambda^*}{2(\lambda_1-1)^2} .
     \label{eq:Lambda_star}
 \end{equation}
 
@@ -286,23 +294,23 @@ Method A takes as estimator the top eigenvector of $\rdmmat A$:
     \hat{\vect x}^{(2)}_{A} = \text{top eigenvector}(\rdmmat A) = \vect u_1 .
     \label{eq:x_hat_a}
 \end{equation}
-We write $\theta_{max} \equiv \theta_1$ for the largest eigenvalue of $\rdmmat B$, given by Eq.~\eqref{eq:theta_A}.
+We write $\theta_1$ for the largest eigenvalue of $\rdmmat B$, given by Eq.~\eqref{eq:theta_A}.
 
 \begin{prop}[Method A]\label{prop:methodA}
 Let $m_1\rho > 0$. Almost surely as $n\to\infty$:
 \begin{enumerate}[(i)]
     \item the top eigenvalue of $\rdmmat A$ converges to
     \begin{equation}
-        \lambda^{\mathrm{out}}_{max} \longrightarrow
+        \lambda^{\mathrm{out}}_1 \longrightarrow
         \begin{cases}
-            \theta_{max} + \dfrac{1}{\theta_{max}} + \dfrac{2\mu_R}{n} - 1, & \theta_{max} > 1,\\[6pt]
-            1 + \dfrac{2\mu_R}{n}, & \theta_{max} \le 1 ;
+            \theta_1 + \dfrac{1}{\theta_1} - 1, & \theta_1 > 1,\\[6pt]
+            1, & \theta_1 \le 1 ;
         \end{cases}
         \label{eq:top_eigenvalue_A}
     \end{equation}
     \item the estimator carries information on the signals if and only if
     \begin{equation}
-        \theta_{max} > 1
+        \theta_1 > 1
         \quad\Longleftrightarrow\quad
         \lambda_2 > 1
         \quad\text{or}\quad
@@ -312,50 +320,48 @@ Let $m_1\rho > 0$. Almost surely as $n\to\infty$:
     with $\mu_R^*$ of Eq.~\eqref{eq:Lambda_star};
     \item its overlaps with the signals converge to
     \begin{equation}
-        m^A_1 := |\langle \hat{\vect x}^{(2)}_A, \vect{x_1}\rangle| \longrightarrow \big\lvert m_1 c_1^1 + \rho\, c_2^1 \big\rvert \sqrt{1-\theta_{max}^{-2}} ,
+        m^A_1 := |\langle \hat{\vect x}^{(2)}_A, \vect{x_1}\rangle| \longrightarrow \big\lvert m_1 c_1^1 + \rho\, c_2^1 \big\rvert \sqrt{1-\theta_1^{-2}} ,
         \qquad
-        m^A_2 := |\langle \hat{\vect x}^{(2)}_A, \vect{x_2}\rangle| \longrightarrow \Big \lvert  \frac{\theta_{max}}{\lambda_2}c_2^1  \Big \rvert \sqrt{1-\theta_{max}^{-2}}
+        m^A_2 := |\langle \hat{\vect x}^{(2)}_A, \vect{x_2}\rangle| \longrightarrow \Big \lvert  \frac{\theta_1}{\lambda_2}c_2^1  \Big \rvert \sqrt{1-\theta_1^{-2}}
         \label{eq:overlap_A}
     \end{equation}
-    for $\theta_{max} > 1$, and to $0$ for $\theta_{max} \le 1$, with $c_1^1, c_2^1$ of Eq.~\eqref{eq:v_A}.
+    for $\theta_1 > 1$, and to $0$ for $\theta_1 \le 1$, with $c_1^1, c_2^1$ of Eq.~\eqref{eq:v_A}.
 \end{enumerate}
 \end{prop}
 \begin{proof}
-(i) and (iii) are Eqs.~\eqref{eq:outliers_A} and~\eqref{eq:overlaps_A} of Proposition~\ref{prop:spectrum_A} with $l=1$, $c = \frac{2\mu_R}{n}-1$ and $q_i^1$ of Eq.~\eqref{eq:q_A}. (ii) is the condition for at least one outlier in Proposition~\ref{prop:phase_A}, written with $\Lambda^*$ of Eq.~\eqref{eq:Lambda_star}.
+(i) and (iii) are Eqs.~\eqref{eq:outliers_A} and~\eqref{eq:overlaps_A} of Proposition~\ref{prop:spectrum_A} with $l=1$, $c = -1$ and $q_i^1$ of Eq.~\eqref{eq:q_A}. (ii) is the condition for at least one outlier in Proposition~\ref{prop:phase_A}, written with $\Lambda^*$ of Eq.~\eqref{eq:Lambda_star}.
 \end{proof}
 \noindent
-When the second signal is detectable on its own ($\lambda_2>1$), Method A always recovers information. Otherwise, the EWC penalty has to be strong enough to push $\theta_{max}$ above $1$: the regularisation alone can make the estimator leave the bulk. The overlaps have the same form as those of the naive method, Eq.~\eqref{eq:overlap_naive}, with $a \to \Lambda$, $b \to \lambda_2$ and $\rho \to m_1\rho$. Similarly, $m^A_3 = |\langle \hat{\vect x}^{(2)}_A, \vect{x_3}\rangle| \to \sqrt{1-m_1^2}\,|c_1^1|\sqrt{1-\theta_{max}^{-2}}$ measures the part of the first-step error inherited by the second-step estimator.
+When the second signal is detectable on its own ($\lambda_2>1$), Method A always recovers information. Otherwise, the EWC penalty has to be strong enough to push $\theta_1$ above $1$: the regularisation alone can make the estimator leave the bulk. The overlaps have the same form as those of the naive method, Eq.~\eqref{eq:overlap_naive}, with $a \to \Lambda$, $b \to \lambda_2$ and $\rho \to m_1\rho$. Similarly, $m^A_3 = |\langle \hat{\vect x}^{(2)}_A, \vect{x_3}\rangle| \to \sqrt{1-m_1^2}\,|c_1^1|\sqrt{1-\theta_1^{-2}}$ measures the part of the first-step error inherited by the second-step estimator.
 
 \subsection{Method B: resolvent of the Hessian}\label{sec:methodB}
 Method B takes as estimator the solution of the stationarity condition with the Lagrange shift, Eq.~\eqref{eq:final_estimator_lagrange}:
 \begin{equation}
-    \hat{\vect x}^{(2)}_B(\lambda) = 2\mu_R\,\vect R_{\rdmmat A}(\lambda)\,\vect F_1 \hat{\vect x}^{(1)},
-    \qquad \norm{\hat{\vect x}^{(2)}_B(\lambda)} = 1 ,
+    \hat{\vect x}^{(2)}_B(\eta) = 2\mu_R\,\vect R_{\rdmmat A}(\eta)\,\vect F_1 \hat{\vect x}^{(1)},
+    \qquad \norm{\hat{\vect x}^{(2)}_B(\eta)} = 1 ,
     \label{eq:x_hat_b}
 \end{equation}
-with $\hat{\vect x}^{(1)} = \hat{\vect x}^{(1)}_{P_1}$. For a unit vector $\vect x$, $\rdmmat F(\vect x)\,\vect x = \big((\lambda_1-1)^2 + \frac2n\big)\vect x$, so
+with $\hat{\vect x}^{(1)} = \hat{\vect x}^{(1)}_{P_1}$. For a unit vector $\vect x$, $2\mu_R\rdmmat F(\vect x)\,\vect x = \Lambda\,\vect x$ (up to $O(1/n)$), so
 \begin{equation}
-    \hat{\vect x}^{(2)}_B(\lambda) = \kappa\,\vect R_{\rdmmat A}(\lambda)\,\hat{\vect x}^{(1)},
-    \qquad
-    \kappa = 2\mu_R\Big((\lambda_1-1)^2 + \frac2n\Big) ,
+    \hat{\vect x}^{(2)}_B(\eta) = \Lambda\,\vect R_{\rdmmat A}(\eta)\,\hat{\vect x}^{(1)} ,
     \label{eq:xB_basisA}
 \end{equation}
-and the multiplier $\lambda$ is selected as the unique root of the norm constraint above the top eigenvalue $\gamma_1$ of $\rdmmat A$ (Appendix~\ref{app:B_resolvent}).
+and the multiplier $\eta$ is selected as the unique root of the norm constraint above the top eigenvalue $\gamma_1$ of $\rdmmat A$ (Appendix~\ref{app:B_resolvent}).
 
 \noindent
-The limit is expressed with the Stieltjes transform of the semicircle law (Appendix~\ref{proof:BBP1}), $S_W(z) = \frac{z - \sqrt{z^2-4}}{2}$ for $z>2$, which satisfies $-S_W'(z) = \frac{S_W(z)^2}{1-S_W(z)^2} > 0$, and with the overlaps $q_{il} := q_i^l$ of Eq.~\eqref{eq:q_A} and
+The limit is expressed with the Stieltjes transform of the semicircle law (Appendix~\ref{proof:BBP1}), $S_W(z) = \frac{z - \sqrt{z^2-4}}{2}$ for $z>2$, which satisfies $-S_W'(z) = \frac{S_W(z)^2}{1-S_W(z)^2} > 0$, and with the overlaps $q_i^l$ of Eq.~\eqref{eq:q_A} and
 \begin{equation}
-    q_{sl} := \langle \vect v_l, \hat{\vect x}^{(1)}\rangle = \frac{\theta_l}{\Lambda}\,c^l_1 , \qquad l = 1,2,
+    q_s^{l} := \langle \vect v_l, \hat{\vect x}^{(1)}\rangle = \frac{\theta_l}{\Lambda}\,c^l_1 , \qquad l = 1,2,
 \end{equation}
-which follows from Eq.~\eqref{eq:overlaps-signals} with $a\to\Lambda$ and $\vect x_1\to\hat{\vect x}^{(1)}$. Since $\theta_3 = 0$ and $\hat{\vect x}^{(1)} \in \mathrm{span}(\vect v_1,\vect v_2)$, $q_{s3} = 0$.
+which follows from Eq.~\eqref{eq:overlaps-signals} with $a\to\Lambda$ and $\vect x_1\to\hat{\vect x}^{(1)}$. Since $\theta_3 = 0$ and $\hat{\vect x}^{(1)} \in \mathrm{span}(\vect v_1,\vect v_2)$, $q_s^{3} = 0$.
 
 \begin{prop}[Method B]\label{prop:B_overlaps}
 Assume $m_1\rho > 0$ and let
 $z_* := \max\!\big(2,\ \max_{l:\,\theta_l > 1}(\theta_l + \theta_l^{-1})\big)$, the right edge of the spectrum of $\rdmmat A - c\rdmmat I_n$.
-Then, almost surely as $n\to\infty$, the selected multiplier converges, $\lambda \to c + z^\star$,
+Then, almost surely as $n\to\infty$, the selected multiplier converges, $\eta \to c + z^\star$,
 where $z^\star$ is the unique solution on $(z_*,\infty)$ of
 \begin{equation}
-    \kappa^2 \sum_{l=1}^{2} q_{sl}^2\,
+    \Lambda^2 \sum_{l=1}^{2} (q_s^{l})^2\,
     \frac{-S_W'(z)}{\big(1-\theta_l S_W(z)\big)^2} = 1 ,
     \label{eq:B_norm}
 \end{equation}
@@ -363,7 +369,7 @@ and the overlaps of the estimator with the signals converge to
 \begin{equation}
     m^B_i := \big|\langle \hat{\vect x}^{(2)}_B, \vect x_i\rangle\big|
     \longrightarrow
-    \kappa\, \left| \sum_{l=1}^{2} q_{il}\, q_{sl}\,
+    \Lambda\, \left| \sum_{l=1}^{2} q_i^{l}\, q_s^{l}\,
     \frac{S_W(z^\star)}{1-\theta_l S_W(z^\star)} \right| ,
     \qquad i = 1,2,3 .
     \label{eq:B_overlap}
@@ -372,9 +378,9 @@ and the overlaps of the estimator with the signals converge to
 \noindent
 The proof is given in Appendix~\ref{app:B_resolvent}. The resolvent of Eq.~\eqref{eq:xB_basisA} involves all $n$ eigenvectors of $\rdmmat A$, but its projection on the signal subspace reduces to a $2\times 2$ problem: the bulk eigenvectors are individually random, but their total contribution is captured by $S_W$. Near an outlier, $z \to \theta_l + \theta_l^{-1}$, one has $S_W(z) \to 1/\theta_l$ and
 \[
-    \frac{S_W(z)}{1-\theta_l S_W(z)} \simeq \frac{1-\theta_l^{-2}}{\theta_l + \theta_l^{-1} + c - \lambda} ,
+    \frac{S_W(z)}{1-\theta_l S_W(z)} \simeq \frac{1-\theta_l^{-2}}{\theta_l + \theta_l^{-1} + c - \eta} ,
 \]
 so the pole part of Eq.~\eqref{eq:B_overlap} is the contribution of the outlier eigenvector $\vect u_l$ given by Corollary~\ref{cor:overlap_signals}, and the regular remainder is the contribution of the bulk.
 
 \noindent
-\textbf{No sharp transition.} Unlike Method A, Method B has no recovery threshold. The left-hand side of Eq.~\eqref{eq:B_norm} diverges as $z \to z_*^+$ (through the pole $1-\theta_{\max}S_W = 0$ if $\theta_{\max} > 1$, through $-S_W' \to \infty$ as $z\to 2^+$ otherwise) and vanishes as $z\to\infty$, so a root always exists. Even for $\theta_{\max} \le 1$, Eq.~\eqref{eq:B_overlap} is non-zero as soon as $q_{il} q_{sl} \neq 0$: the estimator is then built from the bulk eigenvectors only, weighted by their overlap with $\hat{\vect x}^{(1)}$, and keeps information on $\vect x_1$, and on $\vect x_2$ through the correlation $\rho$.
+\textbf{No sharp transition.} Unlike Method A, Method B has no recovery threshold. The left-hand side of Eq.~\eqref{eq:B_norm} diverges as $z \to z_*^+$ (through the pole $1-\theta_1S_W = 0$ if $\theta_1 > 1$, through $-S_W' \to \infty$ as $z\to 2^+$ otherwise) and vanishes as $z\to\infty$, so a root always exists. Even for $\theta_1 \le 1$, Eq.~\eqref{eq:B_overlap} is non-zero as soon as $q_i^{l} q_s^{l} \neq 0$: the estimator is then built from the bulk eigenvectors only, weighted by their overlap with $\hat{\vect x}^{(1)}$, and keeps information on $\vect x_1$, and on $\vect x_2$ through the correlation $\rho$.

@@ -3,7 +3,7 @@
 \begin{proof} 
     We consider
     \[
-    Y = a\, x_1 x_1^T + W, \qquad W \sim \mathrm{GOE}, \qquad \|x_1\| = 1, \qquad a > 0.
+    Y = a\, x_1 x_1^T + W, \qquad W \text{ a Wigner matrix}, \qquad \|x_1\| = 1, \qquad a > 0.
     \]
     \paragraph{Top eigenvalue}
     
@@ -31,19 +31,19 @@
     As W is real and symetric, we can write it sum lambdai ui ui with the ui orthogonal eigenvectors. The zI -  W has the same eigenvectors with eigenvalues z - lambdai, in a certain basis, this matrix is diagonal and we can inverse it givin the next equation. So the revolvent projects on u and multiplies by the factor 1/ z - lambdai.
     We expand $\mathrm{Res}(z)$ in the eigenbasis of $W$. Let $\lambda_i$ be the eigenvalues of $W$ and $u_i$ the associated orthonormal eigenvectors. Then
     \[
-    \mathrm{Res}(z) = \sum_{i=1}^{N} \frac{u_i u_i^T}{z - \lambda_i}
+    \mathrm{Res}(z) = \sum_{i=1}^{n} \frac{u_i u_i^T}{z - \lambda_i}
     \]
     so
     \[
-    x_1^T\, \mathrm{Res}(z)\, x_1 = \sum_{i=1}^{N} \frac{(x_1 \cdot u_i)^2}{z - \lambda_i}
+    x_1^T\, \mathrm{Res}(z)\, x_1 = \sum_{i=1}^{n} \frac{(x_1 \cdot u_i)^2}{z - \lambda_i}
     \]
-    In mean, (could also say as W is GOE is rotation invariant, so applying a rotation doesn't change the eigenvalues) $x_1$ is uniform in all directions of the eigenbasis of $W$ as $W$ is GOE. Hence for $N \gg 1$,
+    Since $W$ is orthogonally invariant, $x_1$ is uniformly distributed with respect to the eigenbasis of $W$. Hence for $n \gg 1$,
     \[
-    (x_1 \cdot u_i)^2 \to \frac{1}{N}
+    (x_1 \cdot u_i)^2 \to \frac{1}{n}
     \]
     and
     \[
-    x_1^T\, \mathrm{Res}(z)\, x_1 = \frac{1}{N} \sum_{i=1}^{N} \frac{1}{z - \lambda_i} = S_W(z),
+    x_1^T\, \mathrm{Res}(z)\, x_1 = \frac{1}{n} \sum_{i=1}^{n} \frac{1}{z - \lambda_i} = S_W(z),
     \]
     where $S_W(z)$ is the Stieltjes transform of the empirical spectral distribution of $W$. CITER COURS DE SPOC ICI\\
     For a probability measure $\mu$ on $\mathbb{R}$ and $z$ outside its support, the Stieltjes transform is
@@ -52,7 +52,7 @@
     \]
     For the empirical spectral distribution of $W$,
     \[
-    \hat{\mu}_N = \frac{1}{N} \sum_{i=1}^{N} \delta_{\lambda_i},
+    \hat{\mu}_n = \frac{1}{n} \sum_{i=1}^{n} \delta_{\lambda_i},
     \]
     We know that the empirical spectral distribution converges to $\mu_{sc}$, the semicircle law:
     \[
@@ -98,7 +98,7 @@
     \[
     (\vect x_1 \cdot \vect u(a))^2 = \frac{\mathrm{d} z(a)}{\mathrm{d} a}
     \]
-    Considering the limit $N>>1$:
+    Considering the limit $n>>1$:
     
     \[
         m = |< \vect x_1 , \vect u(a)>|= \begin{cases}
@@ -180,7 +180,7 @@ Fix the $\vect v_l$ and let $\rdmmat Y(\boldsymbol\theta)=\rdmmat W+\sum_l\theta
 $\langle\vect u_j,\vect v_l\rangle^2\to\delta_{jl}\big(1-\theta_j^{-2}\big)$.
 \end{remark}
 \end{comment}
-\begin{remark}[Alternative argument: Hellmann--Feynman]
+\begin{proof}[Proof of Eq.~\eqref{eq:BBP_overlap_k_spikes} (Hellmann--Feynman argument)]
 Fix $\rdmmat W$ and the unit vectors $\vect v_1,\dots,\vect v_k$, and consider
 \[
 \rdmmat Y(\boldsymbol\theta)=\rdmmat W+\sum_{l=1}^k\theta_l\vect v_l\vect v_l^T,
@@ -227,14 +227,7 @@ Taking the difference between $j$ and $j-1$ (with $\Lambda_0:=0$),
 \longrightarrow\big(\mathbf 1_{\{l\le j\}}-\mathbf 1_{\{l\le j-1\}}\big)\Big(1-\frac1{\theta_l^2}\Big)
 =\delta_{jl}\Big(1-\frac1{\theta_j^{2}}\Big).
 \]
-\end{remark}
-\subsubsection{Proof of the overlap with the signals}
-
-Since $\vect x_i=\sum_{l}q_i^l\vect v_l$, we have $\langle\vect u_l,\vect x_i\rangle=\sum_{l'}q_i^{l'}\langle\vect u_l,\vect v_{l'}\rangle$. By eq.~\eqref{eq:BBP_overlap_k_spikes} only $l'=l$ survives, so
-\[
-\big|\langle\vect u_l,\vect x_i\rangle\big|\to|q_i^l|\sqrt{1-\frac1{\theta_l^2}},
-\]
-which is eq.~\eqref{eq:overlap_signal_k-spikes}. (In your notes the sum should read $\langle\vect u_l,\vect v_{l'}\rangle$, not $\langle\vect u_{l'},\vect v_{l'}\rangle$.)
+\end{proof}
 
 %\paragraph{Factorised form:}
 
@@ -328,7 +321,7 @@ Expanding $\rdmmat P$ in an orthonormal basis $(e_1, e_2)$ of $\mathrm{span}(x_1
     \[
     \vect P = \vect E \vect B \vect E^T, \qquad \vect E = (\vect e_1 \;\; \vect e_2),
     \]
-    where $\vect E$ is the $N \times 2$ matrix with columns $\vect e_1, \vect e_2$ and
+    where $\vect E$ is the $n \times 2$ matrix with columns $\vect e_1, \vect e_2$ and
     \[
     \vect B = \begin{pmatrix} a + b\rho^2 & b\rho\sqrt{1-\rho^2} \\ b\rho\sqrt{1-\rho^2} & b(1-\rho^2) \end{pmatrix}
     \]
@@ -354,8 +347,8 @@ For this method, our estimator is the top eigenvector of $\rdmmat Y$, and so onl
     r = \frac{\rho\, a}{\theta_+ - a} = \frac{\theta_+ - b }{b \; \rho}.
     }
 \]
-the full calculation of the eigenvectors is in Annex \ref{sec:eigenvect_naive}.
-In the limit $N >> 1$, leading to:
+The full calculation of the eigenvectors is given below.
+In the large $n$ limit, this gives
 \[
     q_1^+ = \langle \vect x_1, \vect v_+ \rangle = c_1^+ + \rho c_2^+ \qquad q_2^+ = \langle \vect x_2, \vect v_+ \rangle = c_2^+ + \rho c_1^+
 \]
@@ -366,13 +359,13 @@ Then considering our estimator $\hat{\vect x}_{naive} := \vect u_+$ being the to
 
 \begin{equation}
 \boxed{
-    m_1 := |\langle \hat{\vect x}_{naive}, \vect{x_1}\rangle| \xrightarrow[n\to\infty]{\text{a.s.}} \Bigg \lvert \frac{\theta_+}{a}c_1^+ \Bigg \rvert \; \sqrt{1-\theta_+^{-2}} }
+    m^n_1 := |\langle \hat{\vect x}_{naive}, \vect{x_1}\rangle| \xrightarrow[n\to\infty]{\text{a.s.}} \Bigg \lvert \frac{\theta_+}{a}c_1^+ \Bigg \rvert \; \sqrt{1-\theta_+^{-2}} }
     \qquad
     \boxed{
-    m_2 := |\langle \hat{\vect x}_{naive}, \vect{x_2}\rangle| \xrightarrow[n\to\infty]{\text{a.s.}} \Bigg \lvert  \frac{\theta_+}{b}c_2^+  \Bigg \rvert \; \sqrt{1-\theta_+^{-2}} }
+    m^n_2 := |\langle \hat{\vect x}_{naive}, \vect{x_2}\rangle| \xrightarrow[n\to\infty]{\text{a.s.}} \Bigg \lvert  \frac{\theta_+}{b}c_2^+  \Bigg \rvert \; \sqrt{1-\theta_+^{-2}} }
     \label{eq:m12-naive}
 \end{equation}
-for $\theta_+ > 1$, and $m_1, m_2 \to 0$ for $\theta_+ \le 1$.
+for $\theta_+ > 1$, and $m^n_1, m^n_2 \to 0$ for $\theta_+ \le 1$.
 
 
 \paragraph{Derivation of the signal matrix eigenvectors } \label{sec:eigenvect_naive}
@@ -503,7 +496,7 @@ Multiplying the first relation in Eq. \eqref{eq:overlaps-signals} by $a\,\langle
     \begin{minipage}{0.9\textwidth}
         \footnotesize
         \[
-        \Lambda=2\mu_R\left((\lambda_1-1)^2+\frac{1}{n}\right).
+        \Lambda=2\mu_R(\lambda_1-1)^2 .
         \]
     \end{minipage}
     \caption{Coefficients $\beta_{ij}$ of the signal matrix $\vect P$ of $\vect A(\vect{ \hat x}^{(1)}_{P_1})$  in the orthonormal basis$\{\vect e_i\}_{i=1}^3$.}
@@ -527,18 +520,18 @@ In the large $n$ limit, $\widetilde\rho = \< \vect x_2, \vect x_3\>\to0$ and
 For the computations of Appendix~\ref{an:A_full_Loss}, it can be convenient to also write the top eigenvector of $\rdmmat B$ directly in the basis $\{\vect e_i\}_{i=1}^3$. Define the unnormalized components
 \[
 \begin{aligned}
-\tilde v_1&=-\beta_{13}\,(\beta_{22}-\theta_{max}),\\
+\tilde v_1&=-\beta_{13}\,(\beta_{22}-\theta_1),\\
 \tilde v_2&=\beta_{12}\beta_{13},\\
-\tilde v_3&=(\beta_{11}-\theta_{max})(\beta_{22}-\theta_{max})-\beta_{12}^2,
+\tilde v_3&=(\beta_{11}-\theta_1)(\beta_{22}-\theta_1)-\beta_{12}^2,
 \end{aligned}
 \]
 and the normalized ones
 \[
 v_i=\frac{\tilde v_i}{\sqrt{\tilde v_1^2+\tilde v_2^2+\tilde v_3^2}},\qquad i=1,2,3,
 \]
-so that the unit eigenvector associated with $\theta_{max}$ is
+so that the unit eigenvector associated with $\theta_1$ is
 $\vect v_{\max}=v_1\vect e_1+v_2\vect e_2+v_3\vect e_3$
-(valid for $0<m_1<1$, when $\theta_{max}$ is simple and $\tilde{\vect v}\neq\vect 0$).
+(valid for $0<m_1<1$, when $\theta_1$ is simple and $\tilde{\vect v}\neq\vect 0$).
 Since $\vect x_1=\vect e_1$, $\vect x_2=\rho\,\vect e_1+\sqrt{1-\rho^2}\,\vect e_2$ and $\vect x_3=\vect e_3$ in the limit $\Tilde{\rho}\to0$,
 \[
 q_1^1 = \langle\vect v_{\max},\vect x_1\rangle=v_1,\qquad
@@ -587,20 +580,20 @@ Together, the two cases give Proposition~\ref{prop:phase_A}; $\Lambda = 1$ is a 
 The noise $W = Z_2$ is a Wigner matrix independent of $\hat x^{(1)}$, which is built from $Y_1$ only.
 In the limit $\tilde\rho \to 0$, the vectors $\hat x^{(1)}, x_1, x_2$ all lie in $\mathrm{span}(e_1,e_2,e_3)$, and
 \begin{equation}
-    \hat x^{(1)} = \sum_{l} q_{sl}\, v_l, \qquad x_i = \sum_l q_{il}\, v_l, \qquad v_l = E\tilde v_l .
+    \hat x^{(1)} = \sum_{l} q_s^{l}\, v_l, \qquad x_i = \sum_l q_i^{l}\, v_l, \qquad v_l = E\tilde v_l .
 \end{equation}
-Fix $\lambda > \gamma_1$ and write $z = \lambda - c$. As in Appendix A.2, let $\mathrm{Res}(z) = (zI_n - W)^{-1}$.
+Fix $\eta > \gamma_1$ and write $z = \eta - c$. As in Appendix A.2, let $\mathrm{Res}(z) = (zI_n - W)^{-1}$.
 
 \paragraph{Step 1: reduction to a $3\times 3$ matrix.}
-Since $A - \lambda I_n = -\big(\mathrm{Res}(z)^{-1} - EBE^\top\big)$, the Woodbury identity gives
+Since $A - \eta I_n = -\big(\mathrm{Res}(z)^{-1} - EBE^\top\big)$, the Woodbury identity gives
 \begin{equation}
-    R_A(\lambda) = (A-\lambda I_n)^{-1}
+    R_A(\eta) = (A-\eta I_n)^{-1}
     = -\Big[\mathrm{Res} + \mathrm{Res}\,E\,B\,\big(I_3 - E^\top \mathrm{Res}\,E\,B\big)^{-1} E^\top \mathrm{Res}\Big] .
 \end{equation}
 Write $H := E^\top \mathrm{Res}(z) E \in \mathbb{R}^{3\times 3}$. Projecting on the signal subspace, and using
 $B(I_3 - HB)^{-1} = (I_3 - BH)^{-1}B$,
 \begin{equation}
-    -E^\top R_A(\lambda) E = H + H(I_3 - BH)^{-1} B H
+    -E^\top R_A(\eta) E = H + H(I_3 - BH)^{-1} B H
     = H (I_3 - BH)^{-1}\big[(I_3 - BH) + BH\big]
     = H\,(I_3 - BH)^{-1} .
 \end{equation}
@@ -608,162 +601,162 @@ $B(I_3 - HB)^{-1} = (I_3 - BH)^{-1}B$,
 \paragraph{Step 2: deterministic limit.}
 Exactly as in the proof of Eq.~\eqref{eq:BBP-k-spikes} (Appendix~\ref{proof:BBP_k_spikes}), the orthogonal invariance of $W$ gives
 $H \to S_W(z)\, I_3$ almost surely, for $z$ outside the limiting spectrum. This uses that $E$ is independent of $W$.
-Hence $-E^\top R_A(\lambda) E \to S_W(z)\,\big(I_3 - S_W(z) B\big)^{-1}$, which is diagonal in the eigenbasis of $B$:
+Hence $-E^\top R_A(\eta) E \to S_W(z)\,\big(I_3 - S_W(z) B\big)^{-1}$, which is diagonal in the eigenbasis of $B$:
 \begin{equation}
-    \langle v_l, R_A(\lambda)\, v_{l'}\rangle
+    \langle v_l, R_A(\eta)\, v_{l'}\rangle
     \xrightarrow[n\to\infty]{a.s.}
     -\,\delta_{ll'}\, \frac{S_W(z)}{1-\theta_l S_W(z)} .
     \label{eq:B_resolvent}
 \end{equation}
 This requires $1 - \theta_l S_W(z) \neq 0$, i.e. $z \neq \theta_l + \theta_l^{-1}$: these are precisely the outliers of Eq.~\eqref{eq:BBP-k-spikes},
-and $z > z_*$ since $\lambda > \gamma_1$.
+and $z > z_*$ since $\eta > \gamma_1$.
 
 \paragraph{Step 3: overlaps.}
 Expanding $x_i$ and $\hat x^{(1)}$ on the $v_l$,
 \begin{equation}
-    \langle x_i, \hat x^{(2)}_B\rangle = \kappa\, \langle x_i, R_A(\lambda)\, \hat x^{(1)}\rangle
-    = \kappa \sum_{l,l'} q_{il}\, q_{sl'}\, \langle v_l, R_A(\lambda)\, v_{l'}\rangle
+    \langle x_i, \hat x^{(2)}_B\rangle = \Lambda\, \langle x_i, R_A(\eta)\, \hat x^{(1)}\rangle
+    = \Lambda \sum_{l,l'} q_i^{l}\, q_s^{l'}\, \langle v_l, R_A(\eta)\, v_{l'}\rangle
     \longrightarrow
-    -\kappa \sum_{l} q_{il}\, q_{sl}\, \frac{S_W(z)}{1-\theta_l S_W(z)} ,
+    -\Lambda \sum_{l} q_i^{l}\, q_s^{l}\, \frac{S_W(z)}{1-\theta_l S_W(z)} ,
 \end{equation}
-which is Eq.~\eqref{eq:B_overlap} after taking absolute values. The term $l = 3$ vanishes since $q_{s3} = 0$.
+which is Eq.~\eqref{eq:B_overlap} after taking absolute values. The term $l = 3$ vanishes since $q_s^{3} = 0$.
 
 \paragraph{Step 4: norm equation.}
-Since $\partial_\lambda (A-\lambda I_n)^{-1} = (A-\lambda I_n)^{-2}$,
+Since $\partial_\eta (A-\eta I_n)^{-1} = (A-\eta I_n)^{-2}$,
 \begin{equation}
-    \big\|\hat x^{(2)}_B\big\|^2 = \kappa^2 \langle \hat x^{(1)}, R_A(\lambda)^2\, \hat x^{(1)}\rangle
-    = \kappa^2\, \partial_\lambda \langle \hat x^{(1)}, R_A(\lambda)\, \hat x^{(1)}\rangle .
+    \big\|\hat x^{(2)}_B\big\|^2 = \Lambda^2 \langle \hat x^{(1)}, R_A(\eta)^2\, \hat x^{(1)}\rangle
+    = \Lambda^2\, \partial_\eta \langle \hat x^{(1)}, R_A(\eta)\, \hat x^{(1)}\rangle .
 \end{equation}
 On any compact subset of $(z_*,\infty)$ these functions are analytic, and the convergence of Step 2 is uniform.
 By Weierstrass' theorem the derivatives converge as well. Using
 $\partial_z \frac{S_W}{1-\theta S_W} = \frac{S_W'}{(1-\theta S_W)^2}$,
 \begin{equation}
     \big\|\hat x^{(2)}_B\big\|^2 \longrightarrow
-    \kappa^2 \sum_l q_{sl}^2\, \frac{-S_W'(z)}{\big(1-\theta_l S_W(z)\big)^2} ,
+    \Lambda^2 \sum_l (q_s^{l})^2\, \frac{-S_W'(z)}{\big(1-\theta_l S_W(z)\big)^2} ,
     \qquad
     -S_W'(z) = \frac{S_W(z)^2}{1-S_W(z)^2},
 \end{equation}
 where the expression of $S_W'$ follows from $S_W'(z) = S_W/(2S_W - z)$ (Appendix~\ref{proof:BBP_k_overlaps}) and $z = S_W + 1/S_W$,
 so that $2S_W - z = (S_W^2-1)/S_W$. Setting this to $1$ gives Eq.~\eqref{eq:B_norm}.
 
-\paragraph{Step 5: existence, uniqueness, and convergence of $\lambda$.}
-Writing $A = \sum_{j=1}^n \gamma_j\, u_j u_j^\top$ with $\gamma_1\ge\gamma_2\ge\dots$, the norm constraint $\|\hat x^{(2)}_B(\lambda)\| = 1$ reads
+\paragraph{Step 5: existence, uniqueness, and convergence of $\eta$.}
+Writing $A = \sum_{j=1}^n \gamma_j\, u_j u_j^\top$ with $\gamma_1\ge\gamma_2\ge\dots$, the norm constraint $\|\hat x^{(2)}_B(\eta)\| = 1$ reads
 \begin{equation}
-    \kappa^2\sum_{j=1}^n \frac{\langle u_j,\hat x^{(1)}\rangle^2}{(\gamma_j-\lambda)^2} = 1 .
+    \Lambda^2\sum_{j=1}^n \frac{\langle u_j,\hat x^{(1)}\rangle^2}{(\gamma_j-\eta)^2} = 1 .
     \label{eq:secular_B}
 \end{equation}
-Its left-hand side has a pole at every eigenvalue of $A$ and decreases from $+\infty$ to $0$ on $(\gamma_1,\infty)$, so it has a unique root $\lambda>\gamma_1$, which is the one selected.
+Its left-hand side has a pole at every eigenvalue of $A$ and decreases from $+\infty$ to $0$ on $(\gamma_1,\infty)$, so it has a unique root $\eta>\gamma_1$, which is the one selected.
 Let $\Phi(z)$ be the left-hand side of Eq.~\eqref{eq:B_norm}. It is the limit of the left-hand side of Eq.~\eqref{eq:secular_B},
-$\kappa^2\sum_j \langle u_j,\hat x^{(1)}\rangle^2/(\gamma_j-\lambda)^2$, which is positive and strictly decreasing on $(\gamma_1,\infty)$.
+$\Lambda^2\sum_j \langle u_j,\hat x^{(1)}\rangle^2/(\gamma_j-\eta)^2$, which is positive and strictly decreasing on $(\gamma_1,\infty)$.
 Hence $\Phi$ is non-increasing; being analytic and non-constant, it is strictly decreasing.
 As $z\to\infty$, $S_W \sim 1/z$ and $-S_W' \sim 1/z^2$, so $\Phi \to 0$.
-As $z\to z_*^+$, $\Phi\to+\infty$: if $\theta_{\max} > 1$, because $1 - \theta_{\max} S_W \to 0$ and $q_{s1} \neq 0$ for $m_1\rho > 0$ (Eq.~\eqref{eq:v_A});
+As $z\to z_*^+$, $\Phi\to+\infty$: if $\theta_1 > 1$, because $1 - \theta_1 S_W \to 0$ and $q_s^{1} \neq 0$ for $m_1\rho > 0$ (Eq.~\eqref{eq:v_A});
 otherwise because $S_W \to 1$ and $-S_W' \to \infty$ as $z \to 2^+$.
 The equation $\Phi(z) = 1$ thus has a unique root $z^\star > z_*$. Since the finite-$n$ functions are monotone and converge pointwise to $\Phi$,
-their roots converge, $\lambda - c \to z^\star$. Plugging $z^\star$ in Step 3 concludes the proof. \hfill$\square$
+their roots converge, $\eta - c \to z^\star$. Plugging $z^\star$ in Step 3 concludes the proof. \hfill$\square$
 
-\section{Proof of the Optimal regularization parameter}
+\section{Evaluation losses}
 
-\subsection{Expansion of the Evaluation Loss}\label{an:exp-loss}
+\subsection{Proof of Proposition~\ref{prop:losses}}\label{an:exp-loss}
 
 \[
-    \norm{\rdmmat Y_l - \vect \hat x\vect \hat x^T}^2_F = \text{Tr} \left[ \big(\rdmmat Y_l - \vect \hat x\vect \hat x^T \big)^T \cdot \big(\rdmmat Y_l - \vect \hat x\vect \hat x^T \big) \right] 
+    \norm{\rdmmat Y_l - \hat{\vect x}\hat{\vect x}^T}^2_F = \text{Tr} \left[ \big(\rdmmat Y_l - \hat{\vect x}\hat{\vect x}^T \big)^T \cdot \big(\rdmmat Y_l - \hat{\vect x}\hat{\vect x}^T \big) \right] 
 \]
 substituting $\rdmmat Y_l = \lambda_l \vect x_l \vect x_l^T + \rdmmat Z_l $, and using trace properties,
 \[
-= \lambda_l^2  \; \underbrace{\norm{\vect x_l}^4}_{=1}\;  + \;  \norm{Z_l}^2_F + \; \underbrace{\norm{\vect \hat x}^4}_{=1} \; - \; 2 \lambda_l \; \vect x_l^T \rdmmat Z_l \vect x_l - 2 \vect \hat x^T \rdmmat Z_l \vect \hat x - 2  \lambda_l \; \big( \; \underbrace{\vect x_l^T \vect \hat x }_{= m_l}  \; \big)^2
+= \lambda_l^2  \; \underbrace{\norm{\vect x_l}^4}_{=1}\;  + \;  \norm{\rdmmat Z_l}^2_F + \; \underbrace{\norm{\hat{\vect x}}^4}_{=1} \; - \; 2 \lambda_l \; \vect x_l^T \rdmmat Z_l \vect x_l - 2 \hat{\vect x}^T \rdmmat Z_l \hat{\vect x} - 2  \lambda_l \; \big( \; \underbrace{\vect x_l^T \hat{\vect x} }_{= m_l}  \; \big)^2
 \]
 
-Since the noise and the signals are independant, in the large $n$ limit $\vect x_l^T \rdmmat Z_l \vect x_l \rightarrow 0$ for $l=1,2$.
-\subsection{Naive Method: Expansion of the noise term}\label{an:Naive-Loss}
+Since the noise and the signals are independent, $\vect x_l^\top \rdmmat Z_l \vect x_l \rightarrow 0$ in the large $n$ limit, and $\norm{\rdmmat Z_l}^2_F$ does not depend on $\hat{\vect x}$, which gives Eq.~\eqref{eq:train_loss} with $\varepsilon_l = \hat{\vect x}^\top \rdmmat Z_l \hat{\vect x}$. The same expansion holds for $\mathcal{L}_{\mathrm{eval}}$ with $\rdmmat Z'_l$ in place of $\rdmmat Z_l$; since $\hat{\vect x}$ is independent of $\rdmmat Z'_l$, it is delocalised on its eigenvectors and $\hat{\vect x}^\top \rdmmat Z'_l \hat{\vect x} \to \int x\,\rho_{sc}(x)\,dx = 0$, which gives Eq.~\eqref{eq:test_loss}.
+\subsection{Naive method: noise terms}\label{an:Naive-Loss}
 
 \paragraph{Step 1: decomposition of the observation.}
 The naive estimator $\hat{\boldsymbol{x}}_{\mathrm{naive}}$ is the top eigenvector of
 \begin{equation}
-  \mathbf{Y} = \alpha\mathbf{Y}_1 + \sqrt{1-\alpha^2}\,\mathbf{Y}_2 = \mathbf{P} + \mathbf{Z},
+  \mathbf{Y}_{\mathrm{naive}} = \alpha\mathbf{Y}_1 + \sqrt{1-\alpha^2}\,\mathbf{Y}_2 = \mathbf{P} + \mathbf{W},
   \qquad
   \mathbf{P} = a\,\boldsymbol{x}_1\boldsymbol{x}_1^\top + b\,\boldsymbol{x}_2\boldsymbol{x}_2^\top,
   \qquad
-  \mathbf{Z} = \alpha\mathbf{Z}_1 + \sqrt{1-\alpha^2}\,\mathbf{Z}_2,
+  \mathbf{W} = \alpha\mathbf{Z}_1 + \sqrt{1-\alpha^2}\,\mathbf{Z}_2,
 \end{equation}
 with $a = \alpha\lambda_1$, $b = \sqrt{1-\alpha^2}\,\lambda_2$ (Eq.~\eqref{eq:2spikes}). Since $\alpha^2 + (1-\alpha^2) = 1$ and
-$\mathbf{Z}_1$, $\mathbf{Z}_2$ are independent GOE matrices, $\mathbf{Z}$ is again a GOE matrix.
+$\mathbf{Z}_1$, $\mathbf{Z}_2$ are independent Wigner matrices, $\mathbf{W}$ is again a Wigner matrix.
 We write $\theta_+$ for the top eigenvalue of $\mathbf{P}$ (Eq.~\eqref{eq:eigenvalue_naive}) and $\boldsymbol{v}$ for the associated eigenvector.
 
 \paragraph{Step 2: total noise.}
-By BBP, $\hat{\boldsymbol{x}}^\top\mathbf{Y}\hat{\boldsymbol{x}} = \theta_+ + \theta_+^{-1}$ (top eigenvalue of $\mathbf{Y}$).
+By BBP, $\hat{\boldsymbol{x}}^\top\mathbf{Y}_{\mathrm{naive}}\hat{\boldsymbol{x}} = \theta_+ + \theta_+^{-1}$ (top eigenvalue of $\mathbf{Y}_{\mathrm{naive}}$).
 By Eq.~\eqref{eq:overlap_signal_k-spikes}, $\langle\hat{\boldsymbol{x}},\boldsymbol{v}\rangle^2 = 1-\theta_+^{-2}$, and the rest of $\hat{\boldsymbol{x}}$ is orthogonal to the
 signal subspace, so
 \begin{equation}
-  \hat{\boldsymbol{x}}^\top\mathbf{P}\hat{\boldsymbol{x}} = a\, m_1^2 + b\, m_2^2 = \theta_+\big(1-\theta_+^{-2}\big) = \theta_+ - \frac{1}{\theta_+} .
+  \hat{\boldsymbol{x}}^\top\mathbf{P}\hat{\boldsymbol{x}} = a\, (m^N_1)^2 + b\, (m^N_2)^2 = \theta_+\big(1-\theta_+^{-2}\big) = \theta_+ - \frac{1}{\theta_+} .
   \label{eq:naive_T}
 \end{equation}
 Hence
 \begin{equation}
-  \hat{\boldsymbol{x}}^\top\mathbf{Z}\hat{\boldsymbol{x}}
-  = \hat{\boldsymbol{x}}^\top\mathbf{Y}\hat{\boldsymbol{x}} - \hat{\boldsymbol{x}}^\top\mathbf{P}\hat{\boldsymbol{x}}
+  \hat{\boldsymbol{x}}^\top\mathbf{W}\hat{\boldsymbol{x}}
+  = \hat{\boldsymbol{x}}^\top\mathbf{Y}_{\mathrm{naive}}\hat{\boldsymbol{x}} - \hat{\boldsymbol{x}}^\top\mathbf{P}\hat{\boldsymbol{x}}
   = \frac{2}{\theta_+} .
 \end{equation}
 
 \paragraph{Step 3: splitting the noise between the two tasks.}
 Define the orthogonal combination
 \begin{equation}
-  \mathbf{Z}' = \sqrt{1-\alpha^2}\,\mathbf{Z}_1 - \alpha\,\mathbf{Z}_2 ,
+  \mathbf{W}' = \sqrt{1-\alpha^2}\,\mathbf{Z}_1 - \alpha\,\mathbf{Z}_2 ,
   \qquad\text{so that}\qquad
-  \mathbf{Z}_1 = \alpha\,\mathbf{Z} + \sqrt{1-\alpha^2}\,\mathbf{Z}',
+  \mathbf{Z}_1 = \alpha\,\mathbf{W} + \sqrt{1-\alpha^2}\,\mathbf{W}',
   \quad
-  \mathbf{Z}_2 = \sqrt{1-\alpha^2}\,\mathbf{Z} - \alpha\,\mathbf{Z}' .
+  \mathbf{Z}_2 = \sqrt{1-\alpha^2}\,\mathbf{W} - \alpha\,\mathbf{W}' .
 \end{equation}
-$\mathbf{Z}$ and $\mathbf{Z}'$ are jointly Gaussian with zero covariance
-($\alpha\sqrt{1-\alpha^2} - \sqrt{1-\alpha^2}\,\alpha = 0$), hence independent, and $\mathbf{Z}'$ is a GOE matrix.
-The estimator depends on the noise only through $\mathbf{Y} = \mathbf{P} + \mathbf{Z}$, so it is independent of $\mathbf{Z}'$.
-Being delocalised on the eigenvectors of $\mathbf{Z}'$ (as $\boldsymbol{w}$ for Method A),
+$\mathbf{W}$ and $\mathbf{W}'$ are jointly Gaussian with zero covariance
+($\alpha\sqrt{1-\alpha^2} - \sqrt{1-\alpha^2}\,\alpha = 0$), hence independent, and $\mathbf{W}'$ is a Wigner matrix.
+The estimator depends on the noise only through $\mathbf{Y}_{\mathrm{naive}} = \mathbf{P} + \mathbf{W}$, so it is independent of $\mathbf{W}'$.
+Being delocalised on the eigenvectors of $\mathbf{W}'$ (as $\boldsymbol{w}$ for Method A),
 \begin{equation}
-  \hat{\boldsymbol{x}}^\top\mathbf{Z}'\hat{\boldsymbol{x}} \;\xrightarrow[n\to\infty]{}\; \int x\,\rho_{sc}(x)\,dx = 0 .
+  \hat{\boldsymbol{x}}^\top\mathbf{W}'\hat{\boldsymbol{x}} \;\xrightarrow[n\to\infty]{}\; \int x\,\rho_{sc}(x)\,dx = 0 .
 \end{equation}
 
 \paragraph{Step 4: assembling.}
 \begin{equation}
   \boxed{\;
-  \varepsilon_1^{\mathrm{naive}} = \hat{\boldsymbol{x}}^\top\mathbf{Z}_1\hat{\boldsymbol{x}} = \frac{2\alpha}{\theta_+},
+  \varepsilon^N_1 = \hat{\boldsymbol{x}}^\top\mathbf{Z}_1\hat{\boldsymbol{x}} = \frac{2\alpha}{\theta_+},
   \qquad
-  \varepsilon_2^{\mathrm{naive}} = \hat{\boldsymbol{x}}^\top\mathbf{Z}_2\hat{\boldsymbol{x}} = \frac{2\sqrt{1-\alpha^2}}{\theta_+}
+  \varepsilon^N_2 = \hat{\boldsymbol{x}}^\top\mathbf{Z}_2\hat{\boldsymbol{x}} = \frac{2\sqrt{1-\alpha^2}}{\theta_+}
   \;}
 \end{equation}
-Each task receives the share of the noise given by its weight in $\mathbf{Y}$.
+Each task receives the share of the noise given by its weight in $\mathbf{Y}_{\mathrm{naive}}$.
 
 \subsubsection{Final Loss expression}
-Assembling both noise terms with the Loss expression, the total Evaluation Loss for method A is:
+Inserting both noise terms in Eq.~\eqref{eq:train_loss}, the biased Evaluation Loss of the naive method is
 \begin{equation}
-  \mathcal{L}_{naive}(\alpha) = 
-  - 2\Big[\lambda_1 \big(m_1^{naive}\big)^2 + \lambda_2 \big(m_2^{naive}\big)^2  \Big] + \frac{2}{\theta_+}\big( \alpha + \sqrt{1 - \alpha^2} \big) + \mathrm{cst}.
+  \mathcal{L}_{\mathrm{biased}}(\alpha) = 
+  - 2\Big[\lambda_1 \big(m^N_1\big)^2 + \lambda_2 \big(m^N_2\big)^2  \Big] - \frac{4}{\theta_+}\big( \alpha + \sqrt{1 - \alpha^2} \big) + \mathrm{cst}.
 \end{equation}
 
-\subsection{Method A: Expansion of the noise term}\label{an:A_full_Loss}
+\subsection{Method A: noise terms}\label{an:A_full_Loss}
 
-The noise terms $\varepsilon_l := \hat{\boldsymbol{x}}_A^\top \mathbf{Z}_l \hat{\boldsymbol{x}}_A$ can be computed explicitly
+The noise terms $\varepsilon^A_l := \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Z}_l \hat{\boldsymbol{x}}^{(2)}_A$ can be computed explicitly
 for both noises $\mathbf{Z}_1$ and $\mathbf{Z}_2$. We write
 $(c_1, c_2) \equiv (c_1^1, c_2^1)$ (Eq.~\eqref{eq:v_A}), and define
 \begin{equation}
-  s = \sqrt{1-\theta_{max}^{-2}},
+  s = \sqrt{1-\theta_1^{-2}},
   \qquad
-  q_s := \langle \hat{\boldsymbol{x}}_A, \hat{\boldsymbol{x}}^{(1)}\rangle .
+  m^A_s := \langle \hat{\boldsymbol{x}}^{(2)}_A, \hat{\boldsymbol{x}}^{(1)}\rangle .
 \end{equation}
-The overlap $q_s$ of the final estimator with the first-step estimator follows from
+The overlap $m^A_s$ of the final estimator with the first-step estimator follows from the modelling approximation
 $\hat{\boldsymbol{x}}^{(1)} = m_1\boldsymbol{x}_1 + \sqrt{1-m_1^2}\,\boldsymbol{x}_3$ (Eq.~\eqref{eq:x_hat_p1}) and the overlaps of Eq.~\eqref{eq:overlap_A}:
 \begin{equation}
-  q_s = m_1\, m_1^A + \sqrt{1-m_1^2}\; m_3^A
+  m^A_s = m_1\, m_1^A + \sqrt{1-m_1^2}\; m_3^A
       = s\,\big(m_1^2 c_1 + m_1\rho\, c_2\big) + s\,(1-m_1^2)\, c_1
       = s\,\big(c_1 + m_1\rho\, c_2\big).
   \label{eq:qs}
 \end{equation}
-It does not reduce to $m_1 m_1^A$: through the Fisher penalty, $\hat{\boldsymbol{x}}_A$ inherits a component $m_3^A$
+It does not reduce to $m_1 m_1^A$: through the Fisher penalty, $\hat{\boldsymbol{x}}^{(2)}_A$ inherits a component $m_3^A$
 along the step-1 error $\boldsymbol{x}_3$.
 
 \subsubsection{Task 2}
 
 \paragraph{Step 1: eigenvalue equation.}
-$\hat{\boldsymbol{x}}_A$ is the top eigenvector of
+$\hat{\boldsymbol{x}}^{(2)}_A$ is the top eigenvector of
 \begin{equation}
   \mathbf{A} = \mathbf{Y}_2 - \mathbf{I} + \Lambda\, \hat{\boldsymbol{x}}^{(1)}\hat{\boldsymbol{x}}^{(1)\top} ,
   \qquad
@@ -771,49 +764,47 @@ $\hat{\boldsymbol{x}}_A$ is the top eigenvector of
 \end{equation}
 associated with the eigenvalue (Eq.~\eqref{eq:top_eigenvalue_A})
 \begin{equation}
-  \lambda^{\mathrm{out}}_{\max} = \theta_{\max} + \frac{1}{\theta_{\max}} - 1 .
+  \lambda^{\mathrm{out}}_1 = \theta_1 + \frac{1}{\theta_1} - 1 .
 \end{equation}
 
 \paragraph{Step 2: quadratic form with $\mathbf{Y}_2$.}
-Since $\hat{\boldsymbol{x}}_A$ is a unit eigenvector of $\mathbf{A}$,
-$\hat{\boldsymbol{x}}_A^\top \mathbf{A}\, \hat{\boldsymbol{x}}_A = \lambda^{\mathrm{out}}_{\max}$. Expanding the left-hand side,
+Since $\hat{\boldsymbol{x}}^{(2)}_A$ is a unit eigenvector of $\mathbf{A}$,
+$\hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{A}\, \hat{\boldsymbol{x}}^{(2)}_A = \lambda^{\mathrm{out}}_1$. Expanding the left-hand side,
 \begin{equation}
-  \hat{\boldsymbol{x}}_A^\top \mathbf{A}\, \hat{\boldsymbol{x}}_A
-  = \hat{\boldsymbol{x}}_A^\top \mathbf{Y}_2 \hat{\boldsymbol{x}}_A - 1 + \Lambda\, q_s^2 ,
+  \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{A}\, \hat{\boldsymbol{x}}^{(2)}_A
+  = \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Y}_2 \hat{\boldsymbol{x}}^{(2)}_A - 1 + \Lambda\, (m^A_s)^2 ,
 \end{equation}
  and
 \begin{equation}
-  \hat{\boldsymbol{x}}_A^\top \mathbf{Y}_2 \hat{\boldsymbol{x}}_A = \theta_{\max} + \frac{1}{\theta_{\max}} - \Lambda\, q_s^2 .
+  \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Y}_2 \hat{\boldsymbol{x}}^{(2)}_A = \theta_1 + \frac{1}{\theta_1} - \Lambda\, (m^A_s)^2 .
   \label{eq:xAY2xA}
 \end{equation}
 
 \paragraph{Step 3: noise term.}
 With $\mathbf{Z}_2 = \mathbf{Y}_2 - \lambda_2\boldsymbol{x}_2\boldsymbol{x}_2^\top$,
 \begin{equation}
-  \varepsilon_2
-  = \hat{\boldsymbol{x}}_A^\top \mathbf{Z}_2 \hat{\boldsymbol{x}}_A
-  = \theta_{\max} + \frac{1}{\theta_{\max}} - \Lambda\, q_s^2 - \lambda_2 \big(m_2^A\big)^2 .
+  \varepsilon^A_2
+  = \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Z}_2 \hat{\boldsymbol{x}}^{(2)}_A
+  = \theta_1 + \frac{1}{\theta_1} - \Lambda\, (m^A_s)^2 - \lambda_2 \big(m_2^A\big)^2 .
   \label{eq:eps2}
 \end{equation}
 
 \paragraph{Step 4: simplified form.}
 The signal part of $\mathbf{A}$ is $\rdmmat P_A = \lambda_2\boldsymbol{x}_2\boldsymbol{x}_2^\top + \Lambda\hat{\boldsymbol{x}}^{(1)}\hat{\boldsymbol{x}}^{(1)\top}$,
-with top eigenvalue $\theta$. Since $\hat{\boldsymbol{x}}^{(1)}$ is independent of $\mathbf{Z}_2$, the BBP result gives
-$\hat{\boldsymbol{x}}_A^\top \rdmmat _A \hat{\boldsymbol{x}}_A = \theta\, s^2 = \theta - \theta^{-1}$, i.e.
+with top eigenvalue $\theta_1$. Since $\hat{\boldsymbol{x}}^{(1)}$ is independent of $\mathbf{Z}_2$, the BBP result gives
+$\hat{\boldsymbol{x}}^{(2)\top}_A \rdmmat P_A \hat{\boldsymbol{x}}^{(2)}_A = \theta_1\, s^2 = \theta_1 - \theta_1^{-1}$, i.e.
 \begin{equation}
-  \lambda_2 \big(m_2^A\big)^2 + \Lambda\, q_s^2 = \theta_{\max} - \frac{1}{\theta_{\max}} .
+  \lambda_2 \big(m_2^A\big)^2 + \Lambda\, (m^A_s)^2 = \theta_1 - \frac{1}{\theta_1} .
 \end{equation}
 Inserting it into Eq.~\eqref{eq:eps2},
 \begin{equation}
   \boxed{\;
-  \varepsilon_2 = \hat{\boldsymbol{x}}_A^\top \mathbf{Z}_2 \hat{\boldsymbol{x}}_A
-  = \frac{2}{\theta_{\max}}
+  \varepsilon^A_2 = \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Z}_2 \hat{\boldsymbol{x}}^{(2)}_A
+  = \frac{2}{\theta_1}
   \;}
   \label{eq:eps2_final}
 \end{equation}
-where the last form only involves the overlaps $m_2^A$ and $q_s$.
-The noise of task 2 decreases as the top eigenvalue $\theta_{\max}$ grows, i.e.\ as the outlier of $\mathbf{A}$ separates from the bulk.
-\paragraph{Task 1.}
+The noise of task 2 decreases as the top eigenvalue $\theta_1$ grows, i.e.\ as the outlier of $\mathbf{A}$ separates from the bulk.
 \subsubsection{Task 1}
 
 \paragraph{Step 1: decompositions.}
@@ -821,8 +812,8 @@ The noise of the first observation is
 \begin{equation}
   \mathbf{Z}_1 = \mathbf{Y}_1 - \lambda_1 \boldsymbol{x}_1\boldsymbol{x}_1^\top,
   \qquad
-  \varepsilon_1 := \hat{\boldsymbol{x}}_A^\top \mathbf{Z}_1 \hat{\boldsymbol{x}}_A
-  = \hat{\boldsymbol{x}}_A^\top \mathbf{Y}_1 \hat{\boldsymbol{x}}_A - \lambda_1 \big(m_1^A\big)^2 .
+  \varepsilon^A_1 := \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Z}_1 \hat{\boldsymbol{x}}^{(2)}_A
+  = \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Y}_1 \hat{\boldsymbol{x}}^{(2)}_A - \lambda_1 \big(m_1^A\big)^2 .
   \label{eq:eps1_def}
 \end{equation}
 
@@ -853,27 +844,27 @@ $\|\bar{\boldsymbol{x}}_1\| = 1$, $\bar{\boldsymbol{x}}_1 \perp \hat{\boldsymbol
 
 \emph{Estimator.} In the same basis, with $\boldsymbol{w} \perp \hat{\boldsymbol{x}}^{(1)}, \bar{\boldsymbol{x}}_1$,
 \begin{equation}
-  \hat{\boldsymbol{x}}_A = q_s\, \hat{\boldsymbol{x}}^{(1)} + \beta\, \bar{\boldsymbol{x}}_1 + \boldsymbol{w},
+  \hat{\boldsymbol{x}}^{(2)}_A = m^A_s\, \hat{\boldsymbol{x}}^{(1)} + \beta\, \bar{\boldsymbol{x}}_1 + \boldsymbol{w},
   \qquad
-  q_s = \langle \hat{\boldsymbol{x}}_A, \hat{\boldsymbol{x}}^{(1)}\rangle = m_1 m_1^A + \sqrt{1-m_1^2}\, m_3^A,
+  m^A_s = \langle \hat{\boldsymbol{x}}^{(2)}_A, \hat{\boldsymbol{x}}^{(1)}\rangle = m_1 m_1^A + \sqrt{1-m_1^2}\, m_3^A,
   \qquad
-  \beta = \langle \hat{\boldsymbol{x}}_A, \bar{\boldsymbol{x}}_1\rangle = \sqrt{1-m_1^2}\, m_1^A - m_1 m_3^A .
+  \beta = \langle \hat{\boldsymbol{x}}^{(2)}_A, \bar{\boldsymbol{x}}_1\rangle = \sqrt{1-m_1^2}\, m_1^A - m_1 m_3^A .
   \label{eq:xA_expansion}
 \end{equation}
-With the overlaps of Eq.~\eqref{eq:overlap_A}, $q_s = \sqrt{1-\theta_{\max}^{-2}}\,(c_1^1 + m_1\rho\, c_2^1)$ and
-$\beta = \sqrt{1-\theta_{\max}^{-2}}\;\rho\, c_2^1/\lambda_1$.
+With the overlaps of Eq.~\eqref{eq:overlap_A}, $m^A_s = \sqrt{1-\theta_1^{-2}}\,(c_1^1 + m_1\rho\, c_2^1)$ and
+$\beta = \sqrt{1-\theta_1^{-2}}\;\rho\, c_2^1/\lambda_1$.
 The remainder $\boldsymbol{w}$ is independent of $\mathbf{Z}_1$.
 
 \paragraph{Step 2: quadratic form with $\mathbf{Y}_1$.}
 Inserting Eqs.~\eqref{eq:Y1_expansion} and \eqref{eq:xA_expansion}, and using $\mathcal{B}\hat{\boldsymbol{x}}^{(1)} = 0$,
 \begin{equation}
-  \hat{\boldsymbol{x}}_A^\top \mathbf{Y}_1 \hat{\boldsymbol{x}}_A
-  = \theta^{(1)} q_s^2
+  \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Y}_1 \hat{\boldsymbol{x}}^{(2)}_A
+  = \theta^{(1)} (m^A_s)^2
   + \beta^2\, \bar{\boldsymbol{x}}_1^\top \mathcal{B}\, \bar{\boldsymbol{x}}_1
   + 2\beta\, \bar{\boldsymbol{x}}_1^\top \mathcal{B}\, \boldsymbol{w}
   + \boldsymbol{w}^\top \mathcal{B}\, \boldsymbol{w} .
 \end{equation}
-The last two terms vanish as $n\to\infty$. Since $\mathbf{Z}_1$ is a GOE matrix, its eigenvectors are uniformly
+The last two terms vanish as $n\to\infty$. Since $\mathbf{Z}_1$ is a Wigner matrix, its eigenvectors are uniformly
 distributed on the sphere, independently of its eigenvalues. A vector $\boldsymbol{w}$ independent of $\mathbf{Z}_1$
 is therefore delocalised on the bulk, $\langle \boldsymbol{w}, \boldsymbol{u}_j\rangle^2 \simeq \|\boldsymbol{w}\|^2/n$, and
 \begin{equation}
@@ -885,8 +876,8 @@ is therefore delocalised on the bulk, $\langle \boldsymbol{w}, \boldsymbol{u}_j\
 \end{equation}
 the second because the signs of $\langle \boldsymbol{w}, \boldsymbol{u}_j\rangle$ are independent of $\bar{\boldsymbol{x}}_1$. Thus
 \begin{equation}
-  \hat{\boldsymbol{x}}_A^\top \mathbf{Y}_1 \hat{\boldsymbol{x}}_A
-  = \theta^{(1)} q_s^2 + \beta^2\, \bar{\boldsymbol{x}}_1^\top \mathcal{B}\, \bar{\boldsymbol{x}}_1 .
+  \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Y}_1 \hat{\boldsymbol{x}}^{(2)}_A
+  = \theta^{(1)} (m^A_s)^2 + \beta^2\, \bar{\boldsymbol{x}}_1^\top \mathcal{B}\, \bar{\boldsymbol{x}}_1 .
   \label{eq:xAY1xA}
 \end{equation}
 
@@ -913,25 +904,25 @@ using $\theta^{(1)} m_1^2 = (\lambda_1 + \lambda_1^{-1})(1 - \lambda_1^{-2})$ an
 \paragraph{Step 4: assembling.}
 Inserting Eq.~\eqref{eq:xbarBxbar} into Eq.~\eqref{eq:xAY1xA} and then into Eq.~\eqref{eq:eps1_def},
 \begin{equation}
-  \varepsilon_1
-  = \Big(\lambda_1 + \frac{1}{\lambda_1}\Big) q_s^2 + \frac{\beta^2}{\lambda_1} - \lambda_1 \big(m_1^A\big)^2 .
+  \varepsilon^A_1
+  = \Big(\lambda_1 + \frac{1}{\lambda_1}\Big) (m^A_s)^2 + \frac{\beta^2}{\lambda_1} - \lambda_1 \big(m_1^A\big)^2 .
 \end{equation}
-With $\beta = \lambda_1 (m_1^A - m_1 q_s)$ (from Eq.~\eqref{eq:x1_expansion}, since $\sqrt{1-m_1^2} = \lambda_1^{-1}$)
+With $\beta = \lambda_1 (m_1^A - m_1 m^A_s)$ (from Eq.~\eqref{eq:x1_expansion}, since $\sqrt{1-m_1^2} = \lambda_1^{-1}$)
 and $\lambda_1 m_1^2 = \lambda_1 - \lambda_1^{-1}$, all the $\lambda_1^{-1}$ terms cancel and
 \begin{equation}
   \boxed{\;
-  \varepsilon_1 = \hat{\boldsymbol{x}}_A^\top \mathbf{Z}_1 \hat{\boldsymbol{x}}_A
-  = 2\lambda_1\, q_s\big(q_s - m_1 m_1^A\big)
-  = 2\, q_s\, m_3^A
+  \varepsilon^A_1 = \hat{\boldsymbol{x}}^{(2)\top}_A \mathbf{Z}_1 \hat{\boldsymbol{x}}^{(2)}_A
+  = 2\lambda_1\, m^A_s\big(m^A_s - m_1 m_1^A\big)
+  = 2\, m^A_s\, m_3^A
   \;}
   \label{eq:eps1_final}
 \end{equation}
-where the last form uses $q_s - m_1 m_1^A = \sqrt{1-m_1^2}\, m_3^A = m_3^A/\lambda_1$.
-The noise of task 1 is thus seen by $\hat{\boldsymbol{x}}_A$ only through its component $m_3^A$ along the step-1 error $\boldsymbol{x}_3$.
+where the last form uses $m^A_s - m_1 m_1^A = \sqrt{1-m_1^2}\, m_3^A = m_3^A/\lambda_1$.
+The noise of task 1 is thus seen by $\hat{\boldsymbol{x}}^{(2)}_A$ only through its component $m_3^A$ along the step-1 error $\boldsymbol{x}_3$.
 
 \subsubsection{Final Loss expression}
-Assembling both noise terms with the Loss expression, the total Evaluation Loss for method A is:
+Inserting both noise terms in Eq.~\eqref{eq:train_loss}, the biased Evaluation Loss of Method A is
 \begin{equation}
-  \mathcal{L}_{\mathrm{eval}}(\mu_R) = 
-  - 2\Big[\lambda_1 \big(m_1^A\big)^2 + \lambda_2 \big(m_2^A\big)^2  \Big] + 2\, q_s\, m_3^A + \frac{2}{\theta_{max}}+ \mathrm{cst}.
+  \mathcal{L}_{\mathrm{biased}}(\mu_R) = 
+  - 2\Big[\lambda_1 \big(m_1^A\big)^2 + \lambda_2 \big(m_2^A\big)^2  \Big] - 4\, m^A_s\, m_3^A - \frac{4}{\theta_1}+ \mathrm{cst}.
 \end{equation}

@@ -1,93 +1,86 @@
-\section{Fixing Regularization and Evaluation of the model}
+\section{Evaluation and tuning of the hyperparameters}\label{sec:evaluation}
 
-The model aims to perform well on all the tasks it has learned. To evaluate an estimator $\hat{x}$, we compare
-its rank-one reconstruction $\hat{x}\hat{x}^T$ with the observations of each task.
+The model aims to perform well on all the tasks it has learned. To evaluate an estimator $\hat{\vect x}$, we compare
+its rank-one reconstruction $\hat{\vect x}\hat{\vect x}^\top$ with the observations of each task.
 
-\subsection{Evaluation Loss}\label{sec:eval}
+\subsection{Evaluation losses}\label{sec:eval}
 
-\paragraph{Biased Evaluation Loss}
-For given observations $Y_l = \lambda_l x_l x_l^T + Z_l \in \mathbb{R}^{n\times n}$, $l = 1,\dots,k$, and an
-estimator $\hat{x} \in \mathbb{R}^n$ built from them, we define the Evaluation Loss as
+\begin{defn}[Evaluation losses]\label{def:losses}
+Let $\hat{\vect x} \in \R^n$, $\norm{\hat{\vect x}} = 1$, be an estimator built from the observations $\rdmmat Y_l = \lambda_l \vect x_l \vect x_l^\top + \rdmmat Z_l$, $l = 1,\dots,k$, of Definition~\ref{def:spiked-wigner}. The \emph{biased} Evaluation Loss is
 \begin{equation}
-  \mathcal{L}_{biased}(\hat{x}) := \sum_{l=1}^{k} \big\| Y_l - \hat{x}\hat{x}^T \big\|_F^2 .
+  \mathcal{L}_{\mathrm{biased}}(\hat{\vect x}) := \sum_{l=1}^{k} \big\| \rdmmat Y_l - \hat{\vect x}\hat{\vect x}^\top \big\|_F^2 .
   \label{eq:train_loss_def}
 \end{equation}
-
-Expanding the Frobenius norm, using $\|x_l\| = \|\hat{x}\| = 1$ and $x_l^T Z_l x_l \to 0$, the loss becomes in
-the large $n$ limit
+Let $\rdmmat Y'_l = \lambda_l \vect x_l \vect x_l^\top + \rdmmat Z'_l$ be new observations of the same signals, where the $\rdmmat Z'_l$ are Wigner matrices independent of the $\rdmmat Z_l$, and hence of $\hat{\vect x}$. The \emph{test} Evaluation Loss is
 \begin{equation}
-  \mathcal{L}_{biased}(\hat{x}) = \sum_{l=1}^{k} \Big[ -2\lambda_l\, m_l^2 \;-\; 2\,\varepsilon_l \Big] + \mathrm{cst},
-  \qquad
-  m_l := |\langle \hat{x}, x_l \rangle|, \quad
-  \varepsilon_l := \hat{x}^T Z_l \hat{x}.
+  \mathcal{L}_{\mathrm{eval}}(\hat{\vect x}) := \sum_{l=1}^{k} \big\| \rdmmat Y'_l - \hat{\vect x}\hat{\vect x}^\top \big\|_F^2 .
+  \label{eq:eval_loss_def}
+\end{equation}
+\end{defn}
+
+\begin{prop}[Evaluation losses in the large $n$ limit]\label{prop:losses}
+Let $m_l := |\langle \hat{\vect x}, \vect x_l \rangle|$ and $\varepsilon_l := \hat{\vect x}^\top \rdmmat Z_l \hat{\vect x}$. As $n\to\infty$, up to additive constants that do not depend on $\hat{\vect x}$,
+\begin{equation}
+  \mathcal{L}_{\mathrm{biased}}(\hat{\vect x}) = \sum_{l=1}^{k} \Big[ -2\lambda_l\, m_l^2 \;-\; 2\,\varepsilon_l \Big] + \mathrm{cst},
   \label{eq:train_loss}
 \end{equation}
-The full calculation is given in Appendix~\ref{an:exp-loss}.
-
-\paragraph{The signal term.} The first term rewards the alignment of the estimator with each signal, weighted
-by the strength $\lambda_l$ of that signal. This is the quantity we actually want to optimize.
-
-\paragraph{The noise term and overfitting.} The second term shows that the loss decreases when the estimator is aligned with the noise $Z_l$. If $\hat{x}$ were
-independent of $Z_l$, it would be delocalised on the eigenvectors of $Z_l$ and
-$\varepsilon_l \to  0$. 
-
-In other words, $\mathcal{L}_{biased}$ measures how well $\hat{x}\hat{x}^T$ reconstructs the
-\emph{observations} (signal and noise), not the \emph{signals}. The estimator overfit the observation by fitting the noise. 
-
-Minimizing
-$\mathcal{L}_{\mathrm{eval-biased}}$ would therefore partly favour configurations in which the estimator fits the
-noise, which is opposite to our goal of recovering $x_1, \dots, x_k$. 
-
-\paragraph{Unbiased Evaluation Loss}
-Let $Y'_l = \lambda_l x_l x_l^T + Z'_l$, $l = 1, \dots, k$, be new observations of the same signals, where
-the $Z'_l$ are GOE matrices independent of the $Z_l$, and hence of $\hat{x}$. The test Evaluation Loss is
 \begin{equation}
-  \mathcal{L}_{\mathrm{eval}}(\hat{x}) := \sum_{l=1}^{k} \big\| Y'_l - \hat{x}\hat{x}^T \big\|_F^2 
+  \mathcal{L}_{\mathrm{eval}}(\hat{\vect x}) = -2 \sum_{l=1}^{k} \lambda_l\, m_l^2 + \mathrm{cst},
+  \label{eq:test_loss}
 \end{equation}
+so that the generalisation gap is $\mathcal{L}_{\mathrm{eval}} - \mathcal{L}_{\mathrm{biased}} = 2 \sum_{l=1}^{k} \varepsilon_l$.
+\end{prop}
+\noindent
+The proof is given in Appendix~\ref{an:exp-loss}; for $\mathcal{L}_{\mathrm{eval}}$, the noise term vanishes because $\hat{\vect x}$ is independent of $\rdmmat Z'_l$. The test loss rewards the alignment of the estimator with each signal, weighted by the strength $\lambda_l$ of that signal: this is the quantity we actually want to optimise. The biased loss also rewards the alignment of $\hat{\vect x}$ with the noise $\rdmmat Z_l$ it was built from: it measures how well $\hat{\vect x}\hat{\vect x}^\top$ reconstructs the \emph{observations} (signal and noise), not the \emph{signals}, and minimising it favours estimators that fit the noise. If $\hat{\vect x}$ were independent of $\rdmmat Z_l$, it would be delocalised on the eigenvectors of $\rdmmat Z_l$ and $\varepsilon_l \to 0$. The gap $2\sum_l\varepsilon_l$ therefore quantifies how much of the apparent performance on the training data comes from fitting the noise.
 
-Since $\hat{x}$ is independent of $Z'_l$, $\hat{x}^T Z'_l \hat{x} \to 0$ and the noise term disappears:
-\begin{equation}
-  \boxed{ \; \mathcal{L}_{\mathrm{eval}}(\hat{x}) = -2 \sum_{l=1}^{k} \lambda_l\, m_l^2 + \mathrm{cst}. \; }
-    \label{eq:test_loss}
-\end{equation}
-A good estimator is then one that maximizes its overlaps with the signals, weighted by their strengths. The
-difference between both losses,
-\begin{equation}
-  \mathcal{L}_{biased} - \mathcal{L}_{eval} = 2 \sum_{l=1}^{k} \varepsilon_l \;\geq\; 0,
-\end{equation}
- quantifies how much of the apparent performance on the training data
-comes from fitting the noise. The full expression of the noise terms $\varepsilon_l$ for naive method and method A are presented in Appendix \ref{an:Naive-Loss} and \ref{an:A_full_Loss}.
+\begin{prop}[Noise terms]\label{prop:noise_terms}
+As $n\to\infty$:
+\begin{enumerate}[(i)]
+    \item for the naive method with $\theta_+ > 1$,
+    \begin{equation}
+        \varepsilon^N_1 = \frac{2\alpha}{\theta_+}, \qquad \varepsilon^N_2 = \frac{2\sqrt{1-\alpha^2}}{\theta_+} ;
+        \label{eq:eps_naive}
+    \end{equation}
+    \item for Method A with $\theta_1 > 1$, within the modelling approximation of Eq.~\eqref{eq:x_hat_p1},
+    \begin{equation}
+        \varepsilon^A_1 = 2\, m^A_s\, m^A_3, \qquad \varepsilon^A_2 = \frac{2}{\theta_1},
+        \qquad
+        m^A_s := \langle \hat{\vect x}^{(2)}_A, \hat{\vect x}^{(1)} \rangle = \sqrt{1-\theta_1^{-2}}\,\big(c_1^1 + m_1\rho\, c_2^1\big),
+        \label{eq:eps_A}
+    \end{equation}
+    with $m^A_3$ given after Proposition~\ref{prop:methodA}.
+\end{enumerate}
+\end{prop}
+\noindent
+The proofs are given in Appendices~\ref{an:Naive-Loss} and~\ref{an:A_full_Loss}. For Method B, the noise terms are only computed numerically.
+\textcolor{red}{The generalisation gap is non-negative, $2\sum_l\varepsilon_l \geq 0$, for both methods with a closed form. For the naive method, both terms of Eq.~\eqref{eq:eps_naive} are positive. For Method A, $\varepsilon^A_2 = 2/\theta_1 > 0$, and $\varepsilon^A_1 = 2\, m^A_s m^A_3 = 2\,(1-\theta_1^{-2})\sqrt{1-m_1^2}\; c_1^1\big(c_1^1 + m_1\rho\, c_2^1\big) \geq 0$, since $c_1^1, c_2^1 > 0$: by Eq.~\eqref{eq:v_A}, $r_1 = m_1\rho\Lambda/(\theta_1 - \Lambda) > 0$, because $\theta_1 \geq \Lambda$ (Eq.~\eqref{eq:sandwich}). Intuitively, each estimator is the top eigenvector of a matrix that contains $\rdmmat Z_l$ with a positive weight, so it is biased towards the upper part of the spectrum of $\rdmmat Z_l$, where $\hat{\vect x}^\top \rdmmat Z_l \hat{\vect x} > 0$.}
 
-
-
-
-\subsection{Fixing the hyperparameters $\alpha$ and $\mu_R$}
+\subsection{Tuning the hyperparameters}
 \label{sec:optimal_param}
 
-Each method has    hyperparameter that sets the balance between the two tasks: the importance factor $\alpha$ for the naive method, and the regularisation strength $\mu_R$ for Methods A and B. We fix it such that the estimator learns both tasks as well as possible, i.e.\ such that it minimises the test Evaluation Loss of Eq.~\eqref{eq:test_loss}. Writing $t \in \{\alpha, \mu_R\}$ for the hyperparameter of the method under study, the only terms of $\mathcal L_{\mathrm{eval}}$ that depend on $t$ are the overlaps $m_l(t)$ of the estimator with the signals, so that
+Each method has a hyperparameter that sets the balance between the two tasks: the importance factor $\alpha$ for the naive method, and the regularisation strength $\mu_R$ for Methods A and B. We fix it such that the estimator learns both tasks as well as possible, i.e.\ such that it minimises the test Evaluation Loss of Eq.~\eqref{eq:test_loss}. Writing $t \in \{\alpha, \mu_R\}$ for the hyperparameter of the method under study, the only terms of $\mathcal L_{\mathrm{eval}}$ that depend on $t$ are the overlaps $m_l(t)$ of the estimator with the signals, i.e.\ $m^N_l$ for the naive method, $m^A_l$ for Method A and $m^B_l$ for Method B, so that
 \begin{equation}
-    t^* = \operatorname*{arg\,min}_{t}\ \mathcal L_{\mathrm{eval}}(t)
+    t^{\mathrm{opt}} = \operatorname*{arg\,min}_{t}\ \mathcal L_{\mathrm{eval}}(t)
     = \operatorname*{arg\,max}_{t}\ \sum_{l=1}^{k}\lambda_l\, m_l(t)^2 .
     \label{eq:t_opt}
 \end{equation}
-When the optimum lies inside the admissible range ($0 < \alpha^* < 1$ or $0 < \mu_R^* < \infty$), it satisfies the stationarity condition
+When the optimum lies inside the admissible range ($0 < \alpha^{\mathrm{opt}} < 1$ or $0 < \mu_R^{\mathrm{opt}} < \infty$), it satisfies the stationarity condition
 \begin{equation}
-    \frac{\partial\mathcal L_{\mathrm{eval}}}{\partial t}(t^*)
-    = -2\sum_{l=1}^{k}\lambda_l\,\frac{\partial\, m_l^2}{\partial t}(t^*) = 0 .
+    \frac{\partial\mathcal L_{\mathrm{eval}}}{\partial t}(t^{\mathrm{opt}})
+    = -2\sum_{l=1}^{k}\lambda_l\,\frac{\partial\, m_l^2}{\partial t}(t^{\mathrm{opt}}) = 0 .
     \label{eq:mu_opt}
 \end{equation}
-The optimum may also lie at a boundary, for instance $\alpha^* \in \{0, 1\}$ when the two tasks are weakly correlated and mixing them dilutes the signal below the detection threshold. In that case, Eq.~\eqref{eq:mu_opt} does not hold, and Eq.~\eqref{eq:t_opt} must be used directly. The overlaps are given in closed form by Eq.~\eqref{eq:overlap_naive} for the naive method, by Eq.~\eqref{eq:overlap_A} for Method A, and by Eqs.~\eqref{eq:B_norm}--\eqref{eq:B_overlap} for Method B. Equation~\eqref{eq:mu_opt} is therefore a scalar equation, which we solve numerically.
+The optimum may also lie at a boundary, for instance $\alpha^{\mathrm{opt}} \in \{0, 1\}$ when the two tasks are weakly correlated and mixing them dilutes the signal below the detection threshold. In that case, Eq.~\eqref{eq:mu_opt} does not hold, and Eq.~\eqref{eq:t_opt} must be used directly. The overlaps are given in closed form by Eq.~\eqref{eq:overlap_naive} for the naive method, by Eq.~\eqref{eq:overlap_A} for Method A, and by Eqs.~\eqref{eq:B_norm}--\eqref{eq:B_overlap} for Method B. Equation~\eqref{eq:mu_opt} is therefore a scalar equation, which we solve numerically.
 
-\paragraph{Numerical results.} Figure~\ref{fig:loss_opt} shows the Evaluation Losses of the three methods as functions of their hyperparameter, for $\lambda_1 = 3$, $\lambda_2 = 2$ and $\rho = 0.5$. We draw four observations from it.
-\begin{itemize}
-    \item \textbf{Theory and simulations agree.} The theoretical test loss $-2\sum_l\lambda_l m_l^2$ matches both the overlaps measured in simulations and the loss evaluated on fresh observations $\rdmmat Y'_l$ with independent noise. The theoretical biased loss of Appendix~\ref{an:Naive-Loss} (naive method) and Appendix~\ref{an:A_full_Loss} (Method A) matches its simulated counterpart. The biased loss of Method B is only shown numerically.
+\paragraph{Numerical results.} Figure~\ref{fig:loss_opt} shows the Evaluation Losses of the three methods as functions of their hyperparameter, for $\lambda_1 = 3$, $\lambda_2 = 2$ and $\rho = 0.5$. The theoretical test loss $-2\sum_l\lambda_l m_l^2$ matches both the overlaps measured in simulations and the loss evaluated on fresh observations $\rdmmat Y'_l$ with independent noise, and the theoretical biased losses of the naive method and of Method A (Proposition~\ref{prop:noise_terms}) match their simulated counterparts. The biased loss of Method B is only shown numerically.
 
-    \item \textbf{The biased loss is optimistic and shifts the optimum.} The biased loss lies about $2$ below the test loss for all three methods. This gap is the generalisation gap $2\sum_l\varepsilon_l$ of Section~\ref{sec:eval}: part of the apparent performance on the training data comes from fitting the noise. The gap is not constant, so it also moves the optimum. Minimising the biased loss would give $\alpha^* \simeq 0.71$ instead of $0.81$, $\mu_R^* \simeq 0.42$ instead of $0.48$ for Method A, and $\mu_R^* \simeq 0.18$ instead of $0.23$ for Method B, i.e.\ systematically less weight on the first task.
+The biased loss lies about $2$ below the test loss for all three methods. This gap is the generalisation gap $2\sum_l\varepsilon_l$ of Proposition~\ref{prop:losses}: part of the apparent performance on the training data comes from fitting the noise. The gap is not constant, so it also moves the optimum. Minimising the biased loss would give $\alpha^{\mathrm{opt}} \simeq 0.71$ instead of $0.81$, $\mu_R^{\mathrm{opt}} \simeq 0.42$ instead of $0.48$ for Method A, and $\mu_R^{\mathrm{opt}} \simeq 0.18$ instead of $0.23$ for Method B, i.e.\ systematically less weight on the first task.
 
-    \item \textbf{The optimum is a non-trivial trade-off.} For $\alpha \to 0$ or $\mu_R \to 0$, the estimator is the top eigenvector of $\rdmmat Y_2$, with $m_2^2 = 1 - \lambda_2^{-2}$ and $m_1^2 = \rho^2 m_2^2$: the loss tends to $-2\big(\lambda_1\rho^2 + \lambda_2\big)(1-\lambda_2^{-2}) \simeq -4.1$ (catastrophic forgetting). For $\alpha \to 1$ or $\mu_R \to \infty$, the estimator is $\hat{\vect x}^{(1)}$, with $m_1^2 = 1 - \lambda_1^{-2}$ and $m_2^2 = \rho^2 m_1^2$: the loss tends to $-2\big(\lambda_1 + \lambda_2\rho^2\big)(1-\lambda_1^{-2}) \simeq -6.2$ (no learning of task~$2$). At the optimum, the loss reaches about $-6.7$.
+At their optimum, Methods A and B reach a test loss of about $-6.70$, slightly below the $-6.65$ of the naive method, although the naive method sees both observations at the same time. A possible explanation is that the sequential methods only keep the rank-one projection of the first task, $\Lambda\,\hat{\vect x}^{(1)}\hat{\vect x}^{(1)\top}$, and thus discard the bulk noise $\rdmmat Z_1$, whereas the naive method keeps the noise of both observations. The values of $\mu_R^{\mathrm{opt}}$ for Methods A and B are not directly comparable, since $\mu_R$ weights different penalties in the two methods.
 
-    \item \textbf{The sequential methods match the naive method.} At their optimum, Methods A and B reach a test loss of about $-6.70$, slightly below the $-6.65$ of the naive method, although the naive method sees both observations at the same time. A possible explanation is that the sequential methods only keep the rank-one projection of the first task, $\Lambda\,\hat{\vect x}^{(1)}\hat{\vect x}^{(1)\top}$, and thus discard the bulk noise $\rdmmat Z_1$, whereas the naive method keeps the noise of both observations. The values of $\mu_R^*$ for Methods A and B are not directly comparable, since $\mu_R$ weights different penalties in the two methods.
-\end{itemize}
+\begin{remark}[Limits of the hyperparameters]
+The optimum is a non-trivial trade-off. For $\alpha \to 0$ or $\mu_R \to 0$, the estimator is the top eigenvector of $\rdmmat Y_2$, with $m_2^2 = 1 - \lambda_2^{-2}$ and $m_1^2 = \rho^2 m_2^2$: the loss tends to $-2\big(\lambda_1\rho^2 + \lambda_2\big)(1-\lambda_2^{-2}) \simeq -4.1$ (catastrophic forgetting). For $\alpha \to 1$ or $\mu_R \to \infty$, the estimator is $\hat{\vect x}^{(1)}$, with $m_1^2 = 1 - \lambda_1^{-2}$ and $m_2^2 = \rho^2 m_1^2$: the loss tends to $-2\big(\lambda_1 + \lambda_2\rho^2\big)(1-\lambda_1^{-2}) \simeq -6.2$ (no learning of task~$2$). At the optimum, the loss reaches about $-6.7$.
+\end{remark}
 
 \begin{figure}[t]
     \centering
@@ -109,48 +102,44 @@ The optimum may also lie at a boundary, for instance $\alpha^* \in \{0, 1\}$ whe
         \caption{Method B, as a function of $\mu_R$.}
         \label{fig:loss_opt_B}
     \end{subfigure}
-    \caption{Evaluation Losses (up to a constant) as functions of the hyperparameter of each method, for $\lambda_1 = 3$, $\lambda_2 = 2$ and $\rho = 0.5$. Solid line: theoretical test loss $-2\sum_l\lambda_l m_l^2$. Dashed line: theoretical biased loss. Symbols: simulations with $n = \dots$, averaged over $\dots$ realisations (error bars: standard deviation), for the biased loss (squares), the loss evaluated on fresh noise (circles) and $-2\sum_l\lambda_l m_l^2$ computed from the measured overlaps (triangles). Vertical lines: minimisers of each curve, whose values are given in the legends. The theoretical biased loss of Method B is not computed.}
+    \caption{Evaluation Losses (up to a constant) as functions of the hyperparameter of each method, for $\lambda_1 = 3$, $\lambda_2 = 2$ and $\rho = 0.5$. Solid line: theoretical test loss $-2\sum_l\lambda_l m_l^2$. Dashed line: theoretical biased loss. Symbols: simulations with $n = \dots$, averaged over $\dots$ realisations (error bars: standard error), for the biased loss (squares), the loss evaluated on fresh noise (circles) and $-2\sum_l\lambda_l m_l^2$ computed from the measured overlaps (triangles). Vertical lines: minimisers of each curve, whose values are given in the legends. The theoretical biased loss of Method B is not computed.}
     \label{fig:loss_opt}
 \end{figure}
 
+\subsection{Comparison of the methods}\label{sec:comparison}
+Figures~\ref{fig:loss_tuned} and~\ref{fig:gap_naive_A} compare the methods at their optimal hyperparameter.
 
-\subsection{Comparison methods}
 \begin{figure}[H]
     \centering
-    \begin{subfigure}[t]{0.5\textwidth}
+    \begin{subfigure}[t]{0.32\textwidth}
         \centering
         \includegraphics[width=\linewidth]{figures/loss_study/loss_unbiased_tuned_vs_lam1_lam2=2.0_rho=0.2_n=400_report.png}
-        \caption{Naive method, as a function of $\alpha$.}
-        \label{fig:loss_opt_naive}
+        \caption{As a function of $\lambda_1$ ($\lambda_2 = 2$, $\rho = 0.2$).}
+        \label{fig:loss_tuned_lam1}
     \end{subfigure}\hfill
-    \begin{subfigure}[t]{0.5\textwidth}
+    \begin{subfigure}[t]{0.32\textwidth}
         \centering
         \includegraphics[width=\linewidth]{figures/loss_study/loss_unbiased_tuned_vs_lam2_lam1=3.0_rho=0.2_n=400_report.png}
-        \caption{Method A, as a function of $\mu_R$.}
-        \label{fig:loss_opt_A}
+        \caption{As a function of $\lambda_2$ ($\lambda_1 = 3$, $\rho = 0.2$).}
+        \label{fig:loss_tuned_lam2}
     \end{subfigure}\hfill
-    \begin{subfigure}[t]{0.5\textwidth}
+    \begin{subfigure}[t]{0.32\textwidth}
         \centering
         \includegraphics[width=\linewidth]{figures/loss_study/loss_unbiased_tuned_vs_rho_lam1=3.0_lam2=2.0_n=400_report.png}
-        \caption{Method B, as a function of $\mu_R$.}
-        \label{fig:loss_opt_B}
+        \caption{As a function of $\rho$ ($\lambda_1 = 3$, $\lambda_2 = 2$).}
+        \label{fig:loss_tuned_rho}
     \end{subfigure}
-    \caption{}
-    \label{fig:loss_opt}
+    \caption{Test Evaluation Loss of the three methods at their optimal hyperparameter, $n = 400$.}
+    \label{fig:loss_tuned}
 \end{figure}
-,
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.9\linewidth]{figures/loss_study/heatmap_gap_naive_A_rho=0.1_0.2_0.3_report.png}
-    \caption{Caption}
-    \label{fig:placeholder}
-\end{figure}
-,
-\begin{figure}[H]
-    \centering
+
     \includegraphics[width=0.9\linewidth]{figures/loss_study/heatmap_gap_naive_A_rho=0.5_0.7_0.9_report.png}
-    \caption{Caption}
-    \label{fig:placeholder}
+    \caption{Difference $\Delta = \mathcal{L}^{\mathrm{opt}}_{\mathrm{naive}} - \mathcal{L}^{\mathrm{opt}}_{A}$ between the tuned test losses of the naive method and of Method A, in the $(\lambda_1, \lambda_2)$ plane, for $\rho = 0.1, 0.2, 0.3$ (top) and $\rho = 0.5, 0.7, 0.9$ (bottom). Solid line: $\Delta = +0.01$ (Method A better). Dashed line: $\Delta = -0.01$ (naive method better). Dotted lines: BBP thresholds $\lambda_1 = 1$ and $\lambda_2 = 1$.}
+    \label{fig:gap_naive_A}
 \end{figure}
 \begin{comment}
 \subsubsection{Methode A: Optimal parameter}
