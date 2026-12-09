@@ -39,19 +39,25 @@ def overlap_Y_P(theta):
     )
 
 def overlap_naive_signal(theta, rho, a, b):
-    r = rho*a /(theta - a)
-    N = np.sqrt(r**2 + 2*rho *r + 1)
-    c1 = r/N
+    """Overlaps |<v,x1>|, |<v,x2>| of the top eigenvector v of Y_naive (report Eq. 5.3), theta = theta_+ = eigval_P(a, b, rho)[0].
+    v_+ = c1 x1 + c2 x2, (c1, c2) = (r, 1) / sqrt(r^2 + 2 rho r + 1), r = rho a / (theta - a)."""
+    if abs(theta - a) < 1e-12:          # rho = 0 and a >= b: the top eigenvector of P is x1
+        c1, c2 = 1.0, 0.0
+    else:
+        r = rho*a /(theta - a)
+        N = np.sqrt(r**2 + 2*rho *r + 1)
+        c1 = r/N
+        c2 = 1/N                         # was abs(2): c2 was never computed
     ov = overlap_Y_P(theta)
     o1 = ov*theta*abs(c1)/a
-    o2 = ov*theta*abs(2)/b
+    o2 = ov*theta*abs(c2)/b
     return o1, o2
 
 def beta_value(mu, lambda1, m1, lambda2, rho):  # builds the beta matrix, diagonalizes it, returns the top eigenvalue
     """Top eigenvalue of the 3x3 matrix beta.
 
-    beta is the low-rank part of A = Y2 - I + 2 mu F1(x),  x = m1 x1 + sqrt(1 - m1^2) g_perp,
-    i.e.  lambda2 x2 x2^T + 2 mu (lambda1 - 1)^2 x x^T  (1/N terms of F1 dropped),
+    beta is the low-rank part of A = Y2 + 2 mu F1(x),  x = m1 x1 + sqrt(1 - m1^2) g_perp,
+    i.e.  lambda2 x2 x2^T + 2 mu (lambda1 - 1)^2 x x^T  (F1 = (lambda1 - 1)^2 x x^T, no 1/N terms),
     written in the orthonormal basis ( x1, (x2 - rho x1)/sqrt(1 - rho^2), g_perp ):
 
         beta11 = 2 mu (lambda1-1)^2 m1^2 + lambda2 rho^2
@@ -61,8 +67,8 @@ def beta_value(mu, lambda1, m1, lambda2, rho):  # builds the beta matrix, diagon
         beta13 = beta31 = 2 mu (lambda1-1)^2 m1 sqrt(1 - m1^2)
         beta23 = beta32 = 0
 
-    Note: the top eigenvalue of A itself is then (BBP) theta + 1/theta - 1 if theta > 1,
-    else the bulk edge 2 - 1 = 1, with theta = beta_value(...).
+    Note: the top eigenvalue of A itself is then (BBP) theta + 1/theta if theta > 1,
+    else the bulk edge 2, with theta = beta_value(...).
     """
     c = 2 * mu * (lambda1 - 1) ** 2
     s_rho = np.sqrt(max(0.0, 1 - rho ** 2))
@@ -119,21 +125,22 @@ def overlap_A_theory(lam1, lam2, rho, mu):
 
 
 def top_eig_A_theory(lam1, lam2, rho, mu):
-    """Theoretical top eigenvalue of A = Y2 - I + 2 mu F1(x), for x = x_hat, x_pg1 or x_pg12.
-    theta = top eigenvalue of beta (beta_value). BBP: theta + 1/theta - 1 if theta > 1,
-    else the bulk edge 2 - 1 = 1."""
+    """Theoretical top eigenvalue of A = Y2 + 2 mu F1(x), for x = x_hat, x_pg1 or x_pg12 (report: c = 0).
+    theta = top eigenvalue of beta (beta_value). BBP: theta + 1/theta if theta > 1,
+    else the bulk edge 2."""
     m1 = m1_theory(lam1)
     theta = beta_value(mu, lam1, m1, lam2, rho)
     if theta > 1:
-        return theta + 1 / theta - 1
+        return theta + 1 / theta
     else:
-        return 1.0
+        return 2.0
 
 
 # ---------------------------------------------------------------- phase diagram of A (report, section 8.4)
-# A = Lam x_hat x_hat^T + lam2 x2 x2^T + Z2 + c I, with <x_hat, x2> -> m1 rho.
-# Its signal eigenvalues are theta_{1,2} = eigval_P(Lam, lam2, m1 rho) (report Eq. 8.2),
-# and theta_l gives an outlier iff theta_l > 1 (report Eq. 8.3).
+# A = Lam x_hat x_hat^T + lam2 x2 x2^T + Z2, with <x_hat, x2> -> m1 rho (report: c = 0).
+# Its signal eigenvalues are theta_{1,2} = eigval_P(Lam, lam2, m1 rho) (report Eq. theta_A),
+# and theta_l gives an outlier iff |theta_l| > 1: on the right for theta_l > 1, on the left for theta_l < -1.
+# Convention: mu > 0 -> A_+ (method A, mu = mu_R^A), mu < 0 -> A_- (method B, mu = -mu_R^B).
 # theta_l crosses 1 iff p(1) = (Lam - 1)(lam2 - 1) - Lam lam2 m1^2 rho^2 = 0, i.e.
 #     lam2 = (Lam - 1) / (Lam (1 - m1^2 rho^2) - 1).
 # Since p(Lam) <= 0 and p(lam2) <= 0, Lam and lam2 both lie between theta_2 and theta_1, so
@@ -141,8 +148,9 @@ def top_eig_A_theory(lam1, lam2, rho, mu):
 #     Lam > 1 branch: 1 outlier below the curve, 2 above  -> f_12 (exists only if Lam (1 - m1^2 rho^2) > 1)
 
 def Lambda_theory(lam1, mu, n):
-    """Lam = 2 mu ((lam1 - 1)^2 + 1/n), weight of x_hat x_hat^T in A (report Eq. 8.4)."""
-    return 2 * mu * ((lam1 - 1) ** 2 + 1 / n)
+    """Lam = 2 mu (lam1 - 1)^2, weight of x_hat x_hat^T in A (report Eq. A_xP1, F1 without 1/n terms, as in TwoSpikes.fisher_MS).
+    Lam < 0 for mu < 0 (method B). n is kept in the signature for compatibility, it is not used anymore."""
+    return 2 * mu * (lam1 - 1) ** 2
 
 
 def f_01(lam1, rho, mu, n):
@@ -168,28 +176,53 @@ def f_12(lam1, rho, mu, n):
 
 
 def n_outliers_theory(lam1, lam2, rho, mu, n):
-    """Number of outliers of A (= number of theta_l > 1), theta_l from eigval_P with a = Lam, b = lam2, rho -> m1 rho."""
+    """Number of outliers of A (= number of |theta_l| > 1, right and left), theta_l from eigval_P with a = Lam, b = lam2, rho -> m1 rho.
+    For mu > 0 (method A) all theta_l >= 0, so this is the number of theta_l > 1."""
     Lam = Lambda_theory(lam1, mu, n)
     m1 = m1_theory(lam1)
     theta1, theta2 = eigval_P(Lam, lam2, m1 * rho)
-    return int(theta1 > 1) + int(theta2 > 1)
+    return int(abs(theta1) > 1) + int(abs(theta2) > 1)
+
+
+def f_R(lam1, rho, mu, n):
+    """Method B (mu < 0, Lam < 0): boundary of the right outlier of A_- (report Eq. fR_fL), right outlier iff lam2 > f_R:
+    lam2 = (1 - Lam) / (1 - Lam (1 - m1^2 rho^2)), defined for Lam < 0 (nan elsewhere)."""
+    Lam = Lambda_theory(lam1, mu, n)
+    m1 = m1_theory(lam1)
+    if Lam < 0:
+        return (1 - Lam) / (1 - Lam * (1 - m1 ** 2 * rho ** 2))
+    else:
+        return np.nan
+
+
+def f_L(lam1, rho, mu, n):
+    """Method B (mu < 0): boundary of the left outlier of A_- (report Eq. fR_fL).
+    Left outlier iff Lam (1 - m1^2 rho^2) <= -1, or Lam < -1 and lam2 < f_L, with
+    lam2 = -(1 + Lam) / (1 + Lam (1 - m1^2 rho^2)), defined for -1/(1 - m1^2 rho^2) < Lam < -1 (nan elsewhere)."""
+    Lam = Lambda_theory(lam1, mu, n)
+    m1 = m1_theory(lam1)
+    s = 1 - m1 ** 2 * rho ** 2
+    if Lam < -1 and Lam * s > -1:
+        return -(1 + Lam) / (1 + Lam * s)
+    else:
+        return np.nan
 
 
 
 
 def top_eig_A_theory_report(lam1, lam2, rho, mu, n):
-    """Top eigenvalue of A, simplified version of the report (Eq. 9.2), with the 1/n terms kept.
-    Lam = 2 mu ((lam1 - 1)^2 + 1/n) (Eq. 8.4), theta_max = theta_1 = eigval_P(Lam, lam2, m1 rho) (Eq. 8.2), c = 2 mu / n - 1:
-        theta_max + 1/theta_max + 2 mu / n - 1   if theta_max > 1,
-        1 + 2 mu / n                             else.
-    The old version (top_eig_A_theory) is the same without the 1/n terms."""
+    """Top eigenvalue of A = Y2 + 2 mu F1 (report Prop. methodA (i), c = 0).
+    Lam = 2 mu (lam1 - 1)^2, theta_max = theta_1 = eigval_P(Lam, lam2, m1 rho) (Eq. theta_A):
+        theta_max + 1/theta_max   if theta_max > 1,
+        2                         else.
+    Same as top_eig_A_theory (the 1/n terms of F1 are not used anymore)."""
     Lam = Lambda_theory(lam1, mu, n)
     m1 = m1_theory(lam1)
     theta_max, theta_2 = eigval_P(Lam, lam2, m1 * rho)
     if theta_max > 1:
-        return theta_max + 1 / theta_max + 2 * mu / n - 1
+        return theta_max + 1 / theta_max
     else:
-        return 1 + 2 * mu / n
+        return 2.0
 
 
 def rho_tilde_theory(rho, n):
@@ -201,7 +234,7 @@ def rho_tilde_theory(rho, n):
 
 def beta_value_finite_n(mu, lambda1, m1, lambda2, rho, n, rho_tilde):
     """Top eigenvalue of the 3x3 matrix beta of report Appendix B.2 (Table 1), finite n:
-    same as beta_value, but with Lam = 2 mu ((lambda1 - 1)^2 + 1/n) and rho_tilde = <x2, x3> kept:
+    same as beta_value, but with rho_tilde = <x2, x3> kept (Lam = Lambda_theory = 2 mu (lambda1 - 1)^2):
 
         beta11 = Lam m1^2 + lambda2 rho^2
         beta22 = lambda2 (1 - rho^2 - rho_tilde^2)
@@ -210,7 +243,7 @@ def beta_value_finite_n(mu, lambda1, m1, lambda2, rho, n, rho_tilde):
         beta13 = beta31 = Lam m1 sqrt(1 - m1^2) + lambda2 rho rho_tilde
         beta23 = beta32 = lambda2 rho_tilde sqrt(1 - rho^2 - rho_tilde^2)
     """
-    Lam = 2 * mu * ((lambda1 - 1) ** 2 + 1 / n)
+    Lam = Lambda_theory(lambda1, mu, n)
     s_rho = np.sqrt(max(0.0, 1 - rho ** 2 - rho_tilde ** 2))
     s_m = np.sqrt(max(0.0, 1 - m1 ** 2))
     beta = np.array([
@@ -222,17 +255,17 @@ def beta_value_finite_n(mu, lambda1, m1, lambda2, rho, n, rho_tilde):
 
 
 def top_eig_A_theory_finite_n(lam1, lam2, rho, mu, n, rho_tilde=None):
-    """Top eigenvalue of A with the full beta of Appendix B.2 (beta_value_finite_n) and c = 2 mu / n - 1 (as in Eq. 9.2):
-    theta + 1/theta + 2 mu / n - 1 if theta > 1, else 1 + 2 mu / n.
+    """Top eigenvalue of A with the full beta of the appendix table (beta_value_finite_n), c = 0:
+    theta + 1/theta if theta > 1, else 2.
     rho_tilde defaults to rho_tilde_theory(rho, n)."""
     if rho_tilde is None:
         rho_tilde = rho_tilde_theory(rho, n)
     m1 = m1_theory(lam1)
     theta = beta_value_finite_n(mu, lam1, m1, lam2, rho, n, rho_tilde)
     if theta > 1:
-        return theta + 1 / theta + 2 * mu / n - 1
+        return theta + 1 / theta
     else:
-        return 1 + 2 * mu / n
+        return 2.0
 
 
 def overlap_A_theory_report(lam1, lam2, rho, mu, n):
@@ -275,11 +308,11 @@ def top_eig_B(lam1, lam2, rho, rho_t, mu, n, k=-1):
 
 
 # ---------------------------------------------------------------- Method B: overlaps (report Section 10.3, proof in Appendix B.3)
-# x_B = kappa R_A(lam) x_hat, A = c I + W + sum_l theta_l v_l v_l^T, c = 2 mu / n - 1, kappa = Lam + 2 mu / n.
-# With S = S_W(lam - c) (Stieltjes transform of the semicircle), s_l = <v_l, x_hat>, q_il = <v_l, x_i>:
+# x_B = Lam R_A(lam) x_hat, A = A_- = W + sum_l theta_l v_l v_l^T (report: c = 0, kappa = Lam), mu < 0 (Lam < 0).
+# With S = S_W(lam) (Stieltjes transform of the semicircle), s_l = <v_l, x_hat>, q_il = <v_l, x_i>:
 #     norm:      kappa^2 sum_l s_l^2 S^2 / ((1 - S^2) (1 - theta_l S)^2) = 1,   S in (0, S_star), S_star = min(1, 1/theta_1)
 #     overlaps:  m_i^B = | kappa sum_l q_il s_l S / (1 - theta_l S) |
-#     lam = c + S + 1/S
+#     lam = S + 1/S;  hard case (s_top = 0): report Appendix, Step 6
 # Here written with g = -S (same formulas, g(z) = (-z + sqrt(z^2 - 4)) / 2).
 # used by heat_overlap_B and overlap_B_vs_lam1 in plot_maker_tali.py
 
@@ -311,11 +344,12 @@ def B_eig(lam1, lam2, rho, mu, n):
 
 
 def overlap_B_theory(lam1, lam2, rho, mu, n):
-    """Theoretical m1^B = |<x_B, x1>|, m2^B = |<x_B, x2>| and Lagrange multiplier lam of Method B."""
+    """Theoretical m1^B = |<x_B, x1>|, m2^B = |<x_B, x2>| and Lagrange multiplier lam of Method B.
+    Convention: mu < 0 (A = A_-, mu = -mu_R^B), as in TwoSpikes. (mu > 0 gives the resolvent of A_+.)"""
     Lam = Lambda_theory(lam1, mu, n)
     m1 = m1_theory(lam1)
-    c = 2 * mu / n - 1
-    kappa = Lam + 2 * mu / n
+    c = 0.0              # report: no shift
+    kappa = Lam          # x_B = Lam R_A(lam) x_hat (report Eq. xB_basisA)
 
     theta, V = B_eig(lam1, lam2, rho, mu, n)
 
@@ -647,3 +681,152 @@ def loss_tuned_A_theory(lam1, lam2, rho, mus=np.geomspace(1e-2, 1e3, 301)):
     L = -2 * (lam1 * m1A ** 2 + lam2 * m2A ** 2)
     k = np.argmin(L)
     return L[k], mus[k]
+
+
+# ---------------------------------------------------------------- Fisher estimator (Celia): top eigenvector of alpha F1 + sqrt(1-alpha^2) F2
+# F_l = F_MS(x_hat_l) = a_l x_hat_l x_hat_l^T + I/n, x_hat_l = top eigenvector of Y_l. Tuned optimisation helpers first.
+
+def minimize_on_grid(f, grid, log=True):
+    """min of f over [grid[0], grid[-1]]: grid search, then minimize_scalar (bounded) between the two neighbours
+    of the best grid point (in log scale if log). A plain grid misses narrow minima (moire patterns in heatmaps).
+    Returns (f*, x*)."""
+    from scipy.optimize import minimize_scalar
+    vals = np.array([f(x) for x in grid])
+    k = int(np.argmin(vals))
+    lo, hi = grid[max(k - 1, 0)], grid[min(k + 1, len(grid) - 1)]
+    if log:
+        r = minimize_scalar(lambda t: f(np.exp(t)), bounds=(np.log(lo), np.log(hi)), method="bounded",
+                            options=dict(xatol=1e-4))
+        x = np.exp(r.x)
+    else:
+        r = minimize_scalar(f, bounds=(lo, hi), method="bounded", options=dict(xatol=1e-5))
+        x = r.x
+    return (r.fun, x) if r.fun < vals[k] else (vals[k], grid[k])
+
+
+def loss_tuned_B_theory(lam1, lam2, rho, n, sign=-1, mus=np.geomspace(1e-2, 1e4, 81)):
+    """min over mu_R of L_eval = -2 (lam1 m1B^2 + lam2 m2B^2) for method B (sign -1: new convention, +1: old),
+    refined with minimize_on_grid. The new method B needs large mu_R (up to ~ 1e3), hence the wide grid.
+    Returns (L*, mu*)."""
+    def L(mu):
+        a, b = overlap_B_theory_signed(lam1, lam2, rho, mu, n, sign)
+        return -2 * (lam1 * a ** 2 + lam2 * b ** 2)
+    Lmin, mu_opt = minimize_on_grid(L, mus, log=True)
+    return Lmin, sign * mu_opt        # signed mu (< 0 for method B), as passed to TwoSpikes
+
+
+def overlap_B_theory_signed(lam1, lam2, rho, mu, n, sign=-1):
+    """(m1^B, m2^B) of overlap_B_theory with mu -> sign * mu: mu is the (positive) mu_R^B,
+    sign = -1 gives A_- (method B of the report), sign = +1 the old version with A_+."""
+    return overlap_B_theory(lam1, lam2, rho, sign * mu, n)[:2]
+
+
+def loss_tuned_A_theory_refined(lam1, lam2, rho, mus=np.geomspace(1e-2, 1e4, 2001)):
+    """Same as loss_tuned_A_theory, refined with minimize_on_grid (same mu_R range as loss_tuned_B_theory).
+    The loss of method A has several local minima in mu_R (the top eigenvector jumps from one outlier to the other),
+    so the global minimum is first located on a dense grid (vectorized loss_tuned_A_theory), then refined."""
+    def L(mu):
+        a, b = methodA_theory(mu, lam1, lam2, rho)[:2]
+        return -2 * (lam1 * a ** 2 + lam2 * b ** 2)
+    _, mu0 = loss_tuned_A_theory(lam1, lam2, rho, mus)
+    k = int(np.searchsorted(mus, mu0))
+    return minimize_on_grid(L, mus[max(k - 1, 0):k + 2], log=True)
+
+
+def loss_tuned_naive_theory_refined(lam1, lam2, rho, alphas=np.linspace(0, 1, 81)):
+    """Same as loss_tuned_naive_theory, refined with minimize_on_grid."""
+    def L(al):
+        a, b = naive_theory(al, lam1, lam2, rho)[:2]
+        return -2 * (lam1 * a ** 2 + lam2 * b ** 2)
+    return minimize_on_grid(L, alphas, log=False)
+
+
+# F_l = a_l x_hat_l x_hat_l^T + I/n (a_l = (lam_l - 1)^2 + 1/n), x_hat_l = top eigenvector of Y_l (single-task step).
+# The top eigenvector of alpha F1 + sqrt(1-alpha^2) F2 is a combination x_hat_1 + t x_hat_2 (t >= 0 after sign alignment),
+# and t sweeps [0, inf) when alpha sweeps [1, 0]: once tuned, it is the same as the merge x_hat_1 + t x_hat_2.
+# BBP: x_hat_l = m_l x_l + sqrt(1 - m_l^2) z_l (z_l independent noise), m_l = m1_theory(lam_l).
+
+def fisher_overlaps(t, lam1, lam2, rho):
+    """Overlaps (M1, M2) of x_hat_1 + t x_hat_2 (normalised) with x1, x2."""
+    m1, m2 = m1_theory(lam1), m1_theory(lam2)
+    N = np.sqrt(1 + t ** 2 + 2 * t * m1 * m2 * rho)
+    return (m1 + t * m2 * rho) / N, (m1 * rho + t * m2) / N
+
+
+def loss_tuned_fisher_theory(lam1, lam2, rho, phis=np.linspace(0, np.pi / 2, 401)):
+    """min over the weight of L_eval = -2 (lam1 M1^2 + lam2 M2^2) for the Fisher estimator, t = tan(phi) in [0, inf].
+    Returns (L*, t*)."""
+    def L(phi):
+        M1, M2 = fisher_overlaps(np.tan(min(phi, np.pi / 2 - 1e-12)), lam1, lam2, rho)
+        return -2 * (lam1 * M1 ** 2 + lam2 * M2 ** 2)
+    Lmin, phi = minimize_on_grid(L, phis, log=False)
+    return Lmin, np.tan(min(phi, np.pi / 2 - 1e-12))
+
+
+def fisher_topeig_overlaps(alpha, lam1, lam2, rho, n=400):
+    """Overlaps (M1, M2) with x1, x2 of the top eigenvector of alpha F1 + sqrt(1-alpha^2) F2 (F_l = F_MS(x_hat_l)),
+    with the asymptotic x_hat_l = m_l x_l + sqrt(1 - m_l^2) z_l written in R^4 (x1, x2 correlated, z1, z2 independent).
+    Same family as fisher_overlaps (x_hat_1 + t x_hat_2), parametrised by alpha as in the simulations."""
+    m1, m2 = m1_theory(lam1), m1_theory(lam2)
+    x1 = np.array([1.0, 0.0, 0.0, 0.0])
+    x2 = np.array([rho, np.sqrt(max(0.0, 1 - rho ** 2)), 0.0, 0.0])
+    h1 = m1 * x1 + np.sqrt(1 - m1 ** 2) * np.array([0.0, 0.0, 1.0, 0.0])
+    h2 = m2 * x2 + np.sqrt(1 - m2 ** 2) * np.array([0.0, 0.0, 0.0, 1.0])
+    a1, a2 = (lam1 - 1) ** 2 + 1 / n, (lam2 - 1) ** 2 + 1 / n
+    M = alpha * a1 * np.outer(h1, h1) + np.sqrt(max(0.0, 1 - alpha ** 2)) * a2 * np.outer(h2, h2)
+    v = np.linalg.eigh(M)[1][:, -1]
+    return abs(v @ x1), abs(v @ x2)
+
+
+def loss_tuned_fisher_alpha_theory(lam1, lam2, rho, n=400, alphas=np.linspace(0, 1, 401)):
+    """min over alpha of L_eval for the Fisher estimator (top eigenvector of alpha F1 + sqrt(1-alpha^2) F2).
+    Same L* as loss_tuned_fisher_theory, but returns alpha* (the parameter of the simulations). Returns (L*, alpha*)."""
+    def L(al):
+        M1, M2 = fisher_topeig_overlaps(al, lam1, lam2, rho, n)
+        return -2 * (lam1 * M1 ** 2 + lam2 * M2 ** 2)
+    return minimize_on_grid(L, alphas, log=False)
+
+
+# ---------------------------------------------------------------- matrices A_+ (mu > 0) and A_- (mu < 0): all 3 theta_l and overlaps <u_l, x_i>
+# used by plot_maker_Apm.py
+
+def Apm_theory(lam1, lam2, rho, mu):
+    """Spikes of A = Y2 + 2 mu F1(x_hat) = Lam x_hat x_hat^T + lam2 x2 x2^T + Z2, x_hat = m1 x1 + sqrt(1 - m1^2) x3.
+    theta_l = eigenvalues of B (B_eig), ordered as:
+        A_+ (mu > 0): theta_1 >= theta_2 >= theta_3 = 0
+        A_- (mu < 0): theta_1 > 0 (right), theta_2 < 0 (left), theta_3 = 0
+    Returns
+        theta (3,)    : theta_l
+        eig (3,)      : outlier theta_l + 1/theta_l if |theta_l| > 1, else bulk edge 2 sign(theta_l) (+2 for theta_l = 0)
+        ov (3, 3)     : ov[l, i] = |<u_l, x_i>| = |<v_l, x_i>| sqrt(1 - theta_l^-2) if |theta_l| > 1, else 0
+                        (i = 0, 1, 2 for x1, x2, x3; v_l = eigenvector of B in the basis x1, (x2 - rho x1)/sqrt(1-rho^2), x3)."""
+    t, V = B_eig(lam1, lam2, rho, mu, None)          # ascending
+    i0 = int(np.argmin(abs(t)))                       # theta_3 = 0 (B has rank 2)
+    others = [i for i in range(3) if i != i0]
+    order = [others[1], others[0], i0]                # A_+: largest, second, 0   A_-: right (>0), left (<0), 0
+    theta = t[order]
+    V = V[:, order]
+    s_r = np.sqrt(max(0.0, 1 - rho ** 2))
+    v_x = np.array([V[0], rho * V[0] + s_r * V[1], V[2]]).T     # v_x[l, i] = <v_l, x_i>
+    eig = np.zeros(3)
+    ov = np.zeros((3, 3))
+    for l in range(3):
+        if abs(theta[l]) > 1:
+            eig[l] = theta[l] + 1 / theta[l]
+            ov[l] = abs(v_x[l]) * np.sqrt(1 - 1 / theta[l] ** 2)
+        else:
+            eig[l] = -2.0 if theta[l] < -1e-9 else 2.0     # theta_3 = 0 can come out as -1e-16
+    return theta, eig, ov
+
+
+def loss_tuned_B_theory_safe(lam1, lam2, rho, n, sign=-1, mus=np.geomspace(1e-2, 1e4, 81)):
+    """Same as loss_tuned_B_theory, but the mu_R where overlap_B_theory is numerically unstable (an overlap > 1,
+    happens at lam1 ~ 1 (Lam ~ 0, b ~ 0) together with lam2 ~ 1 (outlier at the bulk edge)) are excluded.
+    Returns (L*, signed mu*)."""
+    def L(mu):
+        a, b = overlap_B_theory_signed(lam1, lam2, rho, mu, n, sign)
+        if a > 1 + 1e-9 or b > 1 + 1e-9:
+            return np.inf
+        return -2 * (lam1 * a ** 2 + lam2 * b ** 2)
+    Lmin, mu_opt = minimize_on_grid(L, mus, log=True)
+    return Lmin, sign * mu_opt

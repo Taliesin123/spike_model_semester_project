@@ -479,6 +479,180 @@ def heatmap_gap_A(rhos=(0.1, 0.2, 0.3), lam_range=(0.5, 5.0), npts=91, vclip=0.4
     ss.save(fig, f"heatmap_gap_naive_A_rho={tag}_{mode}", DIR_PLOTS)
 
 
+# ---------------------------------------------------------------- Fisher estimator: top eigenvector of alpha F1 + sqrt(1-alpha^2) F2
+# x_hat_l = top eigenvector of Y_l, F_l = F_MS(x_hat_l). Compared with method A (report fig. 9) and with naive (fig. 10).
+STYLE_AF = {"A": ss.METHOD["A"], "fisher": dict(color=ss.COLORS[4], marker="D", label="Fisher")}
+ALPHA_GRID_AF = np.linspace(0.0, 1.0, 21)
+MU_GRID_AF = np.geomspace(1e-2, 1e4, 25)
+
+
+def fisher_topeig(F1, F2, x1h, x2h, alpha):
+    """Top eigenvector of alpha F1 + sqrt(1-alpha^2) F2. Both F_l = a_l x_hat_l x_hat_l^T + I/n, so the top eigenvector
+    lies in span(x_hat_1, x_hat_2): computed exactly in that 2D space (the I/n parts only shift the eigenvalues)."""
+    Q, _ = np.linalg.qr(np.column_stack([x1h, x2h]))
+    M = alpha * F1 + np.sqrt(1 - alpha ** 2) * F2
+    _, u = np.linalg.eigh(Q.T @ M @ Q)
+    return Q @ u[:, -1]
+
+
+def _sims_tuning_AF(n, lam1, lam2, rho, M):
+    """Simulated (biased, unbiased) losses of method A (on MU_GRID_AF) and of the Fisher estimator (on ALPHA_GRID_AF),
+    same samples for both. Returns {"A": (2, M, len(MU_GRID_AF)), "fisher": (2, M, len(ALPHA_GRID_AF))}."""
+    out = {"A": np.zeros((2, M, len(MU_GRID_AF))), "fisher": np.zeros((2, M, len(ALPHA_GRID_AF)))}
+    for s in range(M):
+        S = TwoSpikes(n, lam1, lam2, rho)
+        Y1p, Y2p = _fresh(S)
+        _, x1h = S.top_eigenvector(S.Y1)
+        _, x2h = S.top_eigenvector(S.Y2)
+        F1, F2 = S.fisher_MS(x1h, lam1), S.fisher_MS(x2h, lam2)
+        for i, al in enumerate(ALPHA_GRID_AF):
+            out["fisher"][:, s, i] = _sample_losses(S, fisher_topeig(F1, F2, x1h, x2h, al), Y1p, Y2p)[:2]
+        for i, mu in enumerate(MU_GRID_AF):
+            _, xA = S.top_eigenvector(S.Y2 + 2 * mu * F1)          # same top eigenvector as Y2 - I + 2 mu F1
+            out["A"][:, s, i] = _sample_losses(S, xA, Y1p, Y2p)[:2]
+    return out
+
+
+def _tuned_results_AF(vary, values, n, lam1, lam2, rho, M):
+    """_sims_tuning_AF for every value of `vary`, cached in results/ (npz). {method: (len(values), 2, M, len(grid))}."""
+    par = dict(lam1=lam1, lam2=lam2, rho=rho)
+    tag = "_".join(f"{k}={v}" for k, v in par.items() if k != vary)
+    cache = os.path.join(DIR_PLOTS, f"sims_tunedAF_vs_{vary}_{tag}_n={n}_M={M}.npz")
+    if os.path.exists(cache) and np.array_equal(np.load(cache)["values"], values):
+        return {m: np.load(cache)[m] for m in ("A", "fisher")}
+    res = {"A": [], "fisher": []}
+    for k, v in enumerate(values):
+        par[vary] = v
+        out = _sims_tuning_AF(n, par["lam1"], par["lam2"], par["rho"], M)
+        for m in res:
+            res[m].append(out[m])
+        print(f"  {vary} = {v:.3f} done ({k + 1}/{len(values)})", flush=True)
+    res = {m: np.array(r) for m, r in res.items()}
+    np.savez(cache, values=values, **res)
+    return res
+
+
+def _tuned_theory_AF(method, vary, values, n, lam1, lam2, rho):
+    """Theoretical (L*, mu_R*) of method A or (L*, alpha*) of the Fisher estimator along the sweep."""
+    L, P = [], []
+    for v in values:
+        p = dict(lam1=lam1, lam2=lam2, rho=rho)
+        p[vary] = v
+        if method == "A":
+            res = sts.loss_tuned_A_theory_refined(p["lam1"], p["lam2"], p["rho"])
+        else:
+            res = sts.loss_tuned_fisher_alpha_theory(p["lam1"], p["lam2"], p["rho"], n)
+        L.append(res[0])
+        P.append(res[1])
+    return np.array(L), np.array(P)
+
+
+def compare_tuned_AF_one(vary, values, n=400, lam1=3.0, lam2=2.0, rho=0.2, M=10, mode="report"):
+    """Report fig. 9 with method A and the Fisher estimator. (a) unbiased loss - const at the tuned parameter
+    (points: simulation, lines: theory) and -2 theta_+. (b) tuned parameters: mu_R* (A, left log axis),
+    alpha* (Fisher, right axis)."""
+    ss.set_style(mode)
+    labels = {"lam1": r"$\lambda_1$", "rho": r"$\rho$", "lam2": r"$\lambda_2$"}
+    res = _tuned_results_AF(vary, values, n, lam1, lam2, rho, M)
+    fig, (ax, ax_p) = ss.figure(ncols=2, aspect=1.0)
+    ax_a = ax_p.twinx()
+    ax_a.spines["right"].set_visible(True)
+
+    v_th = np.linspace(values[0], values[-1], 60)
+    pars = [dict(dict(lam1=lam1, lam2=lam2, rho=rho), **{vary: v}) for v in v_th]
+    ax.plot(v_th, [-2 * sts.eigval_P(p["lam1"], p["lam2"], p["rho"])[0] for p in pars], color="#888888", ls="--")
+
+    for m in ("A", "fisher"):
+        st = STYLE_AF[m]
+        grid = MU_GRID_AF if m == "A" else ALPHA_GRID_AF
+        L = res[m][:, 1]                                     # unbiased, (len(values), M, len(grid))
+        mean, err = L.mean(1), L.std(1) / np.sqrt(M)
+        best = np.argmin(mean, axis=1)
+        idx = np.arange(len(values))
+        ax.errorbar(values, mean[idx, best], err[idx, best], color=st["color"], marker=st["marker"], ls="")
+        ax_t = ax_p if m == "A" else ax_a
+        ax_t.plot(values, grid[best], color=st["color"], marker=st["marker"], ls="")
+        L_th, p_th = _tuned_theory_AF(m, vary, v_th, n, lam1, lam2, rho)
+        ax.plot(v_th, L_th, color=st["color"], ls="-")
+        ax_t.plot(v_th, p_th, color=st["color"], ls="-" if m == "A" else ":")
+
+    for a in (ax, ax_p):
+        a.set_xlabel(labels[vary])
+    ax_p.set_yscale("log")
+    ax_a.set_ylim(0, 1.02)
+    ax_a.grid(False)
+    ax.set_ylabel(r"$\mathcal{L}_{\mathrm{eval}} - \mathrm{const}$ (tuned)")
+    ax_p.set_ylabel(r"$\mu_R^*$ (A)")
+    ax_a.set_ylabel(r"$\alpha^*$ (Fisher)")
+    fig.suptitle(", ".join(f"{labels[k][:-1]} = {v}$" for k, v in dict(lam1=lam1, rho=rho, lam2=lam2).items() if k != vary))
+    handles = [plt.Line2D([], [], color=STYLE_AF[m]["color"], marker=STYLE_AF[m]["marker"], ls="-",
+                          label=STYLE_AF[m]["label"]) for m in ("A", "fisher")]
+    handles += [plt.Line2D([], [], color=ss.INK, marker="o", ls="", label=f"simulation ($n={n}$, {M} samples)"),
+                plt.Line2D([], [], color=ss.INK, ls="-", label=r"theory ($\mu_R^*$: solid, $\alpha^*$: dotted)"),
+                plt.Line2D([], [], color="#888888", ls="--", label=r"$-2\theta_+$")]
+    fig.legend(handles=handles, loc="outside lower center", ncol=3)
+    ss.panel_labels([ax, ax_p])
+    tag = "_".join(f"{k}={v}" for k, v in dict(lam1=lam1, lam2=lam2, rho=rho).items() if k != vary)
+    ss.save(fig, f"loss_tuned_A_fisher_vs_{vary}_{tag}_n={n}_{mode}", DIR_PLOTS)
+
+
+def compare_tuned_AF(mode="report", **kw):
+    """The three figures of report fig. 9 (vs lam1, rho, lam2) with method A and the Fisher estimator."""
+    ranges = {"lam1": np.linspace(0.5, 4, 9), "rho": np.linspace(0.0, 0.95, 9), "lam2": np.linspace(0.5, 4, 9)}
+    for vary, values in ranges.items():
+        compare_tuned_AF_one(vary, values, mode=mode, **kw)
+
+
+def _tuned_loss_map(method, rho, n=400, lam_range=(0.5, 5.0), npts=46):
+    """Theoretical tuned loss L*(lam1, lam2) of "naive" or "fisher", shape (lam2, lam1). Cached in results/ (npz)."""
+    cache = os.path.join(DIR_PLOTS, f"theory_tuned_refined_{method}_rho={rho}_n={n}_{lam_range}_{npts}.npz")
+    if os.path.exists(cache):
+        return np.load(cache)["L"]
+    tuned = sts.loss_tuned_naive_theory_refined if method == "naive" else sts.loss_tuned_fisher_theory
+    lams = np.linspace(*lam_range, npts)
+    L = np.array([[tuned(l1, l2, rho)[0] for l1 in lams] for l2 in lams])
+    np.savez(cache, L=L)
+    print(f"  {method} rho = {rho} done", flush=True)
+    return L
+
+
+def heatmap_gap_fisher(rhos=(0.1, 0.2, 0.3), lam_range=(0.5, 5.0), npts=46, level=0.01, mode="report"):
+    """Theory: Delta = L*_naive - L*_Fisher in the (lam1, lam2) plane, one panel per rho (same layout as
+    heatmap_gap_A). Delta > 0 (blue): Fisher better. Lines: Delta = +-level, BBP thresholds."""
+    from matplotlib.colors import TwoSlopeNorm
+    ss.set_style(mode)
+    lams = np.linspace(*lam_range, npts)
+    D = np.array([_tuned_loss_map("naive", r, 400, lam_range, npts) - _tuned_loss_map("fisher", r, 400, lam_range, npts)
+                  for r in rhos])
+    for r, Dk in zip(rhos, D):
+        print(f"naive - Fisher, rho = {r}: Delta in [{Dk.min():.4f}, {Dk.max():.4f}]")
+    vclip = max(np.abs(D).max(), 1e-6)
+    norm = TwoSlopeNorm(vmin=-vclip, vcenter=0.0, vmax=vclip)
+    fig, axes = ss.figure(ncols=len(rhos), aspect=1.0, sharex=True, sharey=True)
+    for ax, rho, Dk in zip(axes, rhos, D):
+        im = ax.pcolormesh(lams, lams, Dk, cmap="RdBu", norm=norm, shading="auto", rasterized=True)
+        if Dk.min() < -level:
+            ax.contour(lams, lams, Dk, levels=[-level], colors=ss.INK, linestyles="--", linewidths=0.8)
+        if Dk.max() > level:
+            ax.contour(lams, lams, Dk, levels=[level], colors=ss.INK, linestyles="-", linewidths=0.8)
+        ax.axvline(1, color="#888888", ls=":", lw=0.8)
+        ax.axhline(1, color="#888888", ls=":", lw=0.8)
+        ax.set_title(rf"$\rho = {rho}$")
+        ax.set_xlabel(r"$\lambda_1$")
+        ax.set_aspect("equal")
+        ax.grid(False)
+    axes[0].set_ylabel(r"$\lambda_2$")
+    fig.colorbar(im, ax=list(axes), shrink=0.8,
+                 label=r"$\Delta = \mathcal{L}^*_{\mathrm{naive}} - \mathcal{L}^*_{\mathrm{Fisher}}$")
+    handles = [plt.Line2D([], [], color=ss.INK, ls="-", lw=0.8, label=rf"$\Delta = +{level}$ (Fisher better)"),
+               plt.Line2D([], [], color=ss.INK, ls="--", lw=0.8, label=rf"$\Delta = -{level}$ (naive better)"),
+               plt.Line2D([], [], color="#888888", ls=":", lw=0.8, label=r"BBP threshold $\lambda_1 = 1$, $\lambda_2 = 1$")]
+    fig.legend(handles=handles, loc="outside lower center", ncol=3)
+    ss.panel_labels(axes)
+    tag = "_".join(f"{r}" for r in rhos)
+    ss.save(fig, f"heatmap_gap_naive_fisher_rho={tag}_{mode}", DIR_PLOTS)
+
+
 if __name__ == "__main__":
     # python plot_maker_celia.py loss_mu_AB            -> report style
     # python plot_maker_celia.py loss_mu_AB slides     -> presentation style
@@ -497,3 +671,7 @@ if __name__ == "__main__":
     if "gap_A" in todo:                                      # where A beats naive (theory heatmaps)
         heatmap_gap_A(rhos=(0.1, 0.2, 0.3), mode=mode)
         heatmap_gap_A(rhos=(0.5, 0.7, 0.9), mode=mode)
+    if "tuned_AF" in todo: compare_tuned_AF(mode=mode)      # method A and Fisher estimator tuned (fig. 9)
+    if "gap_fisher" in todo:                                 # where Fisher beats naive (theory heatmaps)
+        heatmap_gap_fisher(rhos=(0.1, 0.2, 0.3), mode=mode)
+        heatmap_gap_fisher(rhos=(0.5, 0.7, 0.9), mode=mode)

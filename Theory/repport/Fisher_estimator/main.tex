@@ -1,0 +1,184 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\xh}[1]{\hat{\vect x}^{(#1)}}
+\newcommand{\Leval}{\mathcal{L}_{\mathrm{eval}}}
+\newtheorem{prop}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\title{A Fisher-weighted merge of the single-task estimators}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+Notation as in the report: $\vect Y_l = \lambda_l \vect x_l \vect x_l^\top + \vect W_l$ ($l=1,2$), $\langle \vect x_1, \vect x_2\rangle = \rho$, $\xh{l}$ the top eigenvector of $\vect Y_l$, $m_l = \sqrt{1-\lambda_l^{-2}}$ for $\lambda_l > 1$ and $m_l = 0$ otherwise, $\Leval = -2(\lambda_1 m_1^2 + \lambda_2 m_2^2) + \mathrm{const}$, and the Fisher matrix of the misspecified model
+\begin{equation}
+    \vect F_l := \mathcal F_{\mathrm{MS}}(\xh{l}) = a_l\, \xh{l}\xh{l}^\top + \frac{1}{n}\vect I ,
+    \qquad a_l := (\lambda_l - 1)^2 + \frac{1}{n} .
+    \label{eq:Fl}
+\end{equation}
+
+\section{Definition}
+Instead of mixing the observations (naive method) or regularising the second task (methods A and B), we mix the two Fisher matrices:
+\begin{equation}
+    \hat{\vect x}_F(\alpha) := \text{top eigenvector of } \ \alpha \vect F_1 + \sqrt{1-\alpha^2}\, \vect F_2 ,
+    \qquad \alpha \in [0,1] .
+    \label{eq:xF}
+\end{equation}
+It only uses the two single-task estimators $\xh{1}$, $\xh{2}$ and the signal strengths $\lambda_1$, $\lambda_2$. Since $\vect F_l$ only contains $\xh{l}\xh{l}^\top$, the estimator does not depend on the arbitrary signs of $\xh{1}$ and $\xh{2}$: no sign alignment is needed.
+
+\begin{lemma}[Reduction to a merge]\label{lem:merge}
+Let $q := \langle \xh{1}, \xh{2}\rangle$ and $r := \dfrac{\sqrt{1-\alpha^2}\,a_2}{\alpha\, a_1} \in [0,\infty]$. Then
+\begin{equation}
+    \hat{\vect x}_F(\alpha) \propto \xh{1} + t\, \xh{2} ,
+    \qquad
+    t = \frac{(r-1) + \sqrt{(1-r)^2 + 4 r q^2}}{2q} .
+    \label{eq:t_of_alpha}
+\end{equation}
+\end{lemma}
+\begin{proof}
+The identity parts of $\vect F_1$, $\vect F_2$ add $(\alpha + \sqrt{1-\alpha^2})/n$ to every eigenvalue and do not change the eigenvectors. The remaining part $a\,\xh{1}\xh{1}^\top + b\, \xh{2}\xh{2}^\top$, with $a = \alpha a_1$, $b = \sqrt{1-\alpha^2}\, a_2$, has rank two, so its top eigenvector is $\vect v = c_1 \xh{1} + c_2 \xh{2}$. Using $\langle \xh{1}, \xh{2}\rangle = q$, the eigenvalue equation becomes the $2\times 2$ system
+\[
+    \begin{pmatrix} a & a q \\ b q & b \end{pmatrix}
+    \begin{pmatrix} c_1 \\ c_2 \end{pmatrix}
+    = \Lambda \begin{pmatrix} c_1 \\ c_2 \end{pmatrix},
+    \qquad
+    \Lambda_+ = \frac{a+b}{2} + \sqrt{\Big(\frac{a-b}{2}\Big)^2 + ab\, q^2} .
+\]
+Dividing the two lines gives, for $t = c_2/c_1$,
+\begin{equation}
+    r = \frac{b}{a} = \frac{t(1 + q t)}{q + t}
+    \quad\Longleftrightarrow\quad
+    q t^2 + (1-r) t - r q = 0 ,
+    \label{eq:r_of_t}
+\end{equation}
+whose root of the top eigenvalue is Eq.~\eqref{eq:t_of_alpha}.
+\end{proof}
+\noindent
+As $\alpha$ goes from $1$ to $0$, $r$ goes from $0$ to $\infty$ and $t$ from $0$ to $\infty$ (for $q>0$): $\alpha=1$ gives $\xh{1}$, $\alpha = 0$ gives $\xh{2}$, and every merge $\xh{1} + t\xh{2}$ with $t \ge 0$ is reached by exactly one $\alpha$. Flipping the sign of $\xh{2}$ changes $q \to -q$ and $t \to -t$, so $\hat{\vect x}_F$ is unchanged.
+
+\section{Overlaps}
+By the BBP result for a single spike, $\xh{l} = m_l \vect x_l + \sqrt{1-m_l^2}\,\vect z_l$ with $\vect z_l$ a unit vector orthogonal to $\vect x_l$ and independent of everything else (signs chosen such that $m_l \ge 0$). Since $\vect W_1$ and $\vect W_2$ are independent, $\langle \vect z_1, \vect z_2\rangle$, $\langle \vect z_1, \vect x_2\rangle$ and $\langle \vect z_2, \vect x_1\rangle$ are $O(n^{-1/2})$. Hence, almost surely as $n\to\infty$,
+\begin{equation}
+    q \to \rho\, m_1 m_2 ,
+    \qquad
+    \begin{array}{ll}
+    \langle \xh{1}, \vect x_1 \rangle \to m_1, & \langle \xh{2}, \vect x_1 \rangle \to \rho\, m_2, \\[2pt]
+    \langle \xh{1}, \vect x_2 \rangle \to \rho\, m_1, & \langle \xh{2}, \vect x_2 \rangle \to m_2 .
+    \end{array}
+    \label{eq:inner_products}
+\end{equation}
+
+\begin{prop}[Overlaps of the Fisher estimator]\label{prop:overlaps}
+Almost surely as $n \to \infty$, with $t$ of Eq.~\eqref{eq:t_of_alpha} evaluated at $q = \rho m_1 m_2$,
+\begin{equation}
+    m_1^F := |\langle \hat{\vect x}_F(\alpha), \vect x_1\rangle| \longrightarrow \frac{|m_1 + \rho\, m_2\, t|}{\sqrt{1 + 2\rho m_1 m_2\, t + t^2}} ,
+    \qquad
+    m_2^F := |\langle \hat{\vect x}_F(\alpha), \vect x_2\rangle| \longrightarrow \frac{|\rho\, m_1 + m_2\, t|}{\sqrt{1 + 2\rho m_1 m_2\, t + t^2}} .
+    \label{eq:overlaps_F}
+\end{equation}
+\end{prop}
+\begin{proof}
+Lemma~\ref{lem:merge} and Eq.~\eqref{eq:inner_products}, with $\|\xh{1} + t \xh{2}\|^2 = 1 + 2 q t + t^2$.
+\end{proof}
+\noindent
+If $q = 0$ ($\rho = 0$, or one task below its threshold), Eq.~\eqref{eq:t_of_alpha} degenerates: the top eigenvector is $\xh{1}$ if $\alpha a_1 > \sqrt{1-\alpha^2}\,a_2$ and $\xh{2}$ otherwise. If both tasks are below threshold, $m_1 = m_2 = 0$ and the estimator carries no information, unlike the naive method, whose mixed spike can cross the threshold when $\rho$ is large.
+
+\section{Optimal parameter}
+\begin{prop}[Tuned Fisher estimator]\label{prop:optimum}
+Let $\rho\, m_1 m_2 \neq 0$ and
+\[
+    P := \lambda_1(1 - \rho^2 m_2^2) + \lambda_2 (1-m_2^2) ,
+    \quad
+    Q := \lambda_1(1 - m_1^2) + \lambda_2 (1-\rho^2 m_1^2) ,
+    \quad
+    S := m_2^2(\rho^2 \lambda_1 + \lambda_2) - m_1^2(\lambda_1 + \rho^2\lambda_2) .
+\]
+The minimum of $\Leval$ over $\alpha$ is reached at
+\begin{equation}
+    t^* = \frac{S + \sqrt{S^2 + 4\rho^2 m_1^2 m_2^2\, P Q}}{2\rho\, m_1 m_2\, P},
+    \qquad
+    \alpha^* = \Big(1 + \big(r^* a_1 / a_2\big)^2\Big)^{-1/2},
+    \quad r^* = \frac{t^*(1 + q t^*)}{q + t^*} ,
+    \label{eq:t_opt_F}
+\end{equation}
+and the tuned loss is $\Leval^* = -2\mu_+$ (up to the constant), with $\mu_+$ the largest root of
+\begin{equation}
+    (1 - q^2)\,\mu^2 - (A_{11} + A_{22} - 2 q A_{12})\,\mu + A_{11}A_{22} - A_{12}^2 = 0 ,
+    \label{eq:L_opt_F}
+\end{equation}
+where $A_{11} = m_1^2(\lambda_1 + \rho^2 \lambda_2)$, $A_{12} = \rho\, m_1 m_2(\lambda_1 + \lambda_2)$, $A_{22} = m_2^2(\rho^2\lambda_1 + \lambda_2)$ and $q = \rho m_1 m_2$.
+\end{prop}
+\begin{proof}
+By Lemma~\ref{lem:merge}, minimising over $\alpha$ is minimising over $t$. With $\vect u = (1, t)^\top$, Eq.~\eqref{eq:overlaps_F} gives
+\[
+    \Leval(t) = -2\, \frac{\lambda_1 (m_1 + \rho m_2 t)^2 + \lambda_2(\rho m_1 + m_2 t)^2}{1 + 2 q t + t^2}
+    = -2\,\frac{\vect u^\top \vect A\, \vect u}{\vect u^\top \vect G\, \vect u} ,
+    \qquad
+    \vect G = \begin{pmatrix} 1 & q \\ q & 1\end{pmatrix},
+\]
+with $\vect A = (A_{ij})$ as above and $\vect G$ the Gram matrix of $(\xh{1}, \xh{2})$. This is a generalised Rayleigh quotient: its maximum over $\vect u$ is the largest root of $\det(\vect A - \mu \vect G) = 0$, which is Eq.~\eqref{eq:L_opt_F}. Writing $N = \vect u^\top \vect A \vect u$, $D = \vect u^\top \vect G \vect u$, the condition $N'D - ND' = 0$ is, after the $t^3$ terms cancel,
+\[
+    (q A_{22} - A_{12})\, t^2 + (A_{22} - A_{11})\, t + (A_{12} - q A_{11}) = 0
+    \quad\Longleftrightarrow\quad
+    P\, t^2 - \frac{S}{\rho m_1 m_2}\, t - Q = 0 .
+\]
+Since $P, Q > 0$, the two roots have opposite signs: one is the maximum, the other the minimum of the quotient. The maximum has the sign of $\rho$ (the two estimators must be added with the sign of their correlation), which is Eq.~\eqref{eq:t_opt_F}. The value of $\alpha^*$ follows from Eq.~\eqref{eq:r_of_t} and the definition of $r$.
+\end{proof}
+
+\noindent
+\textbf{Remarks.}
+(i) $t^*$ and $\Leval^*$ depend only on $(\lambda_1, \lambda_2, \rho)$: the tuned Fisher estimator is the best merge $\xh{1} + t\, \xh{2}$; the weights $a_l$ of the Fisher matrices only set which $\alpha^*$ reaches it.
+(ii) For $\lambda_1 = \lambda_2$, $S = 0$ and $P = Q$, so $t^* = 1$ (plain sum) and $\alpha^* = 1/\sqrt 2$.
+(iii) If $\rho m_1 m_2 = 0$, the optimum is the best single task, $\Leval^* = -2\max(\lambda_1 m_1^2, \lambda_2 m_2^2)$ for $\rho = 0$.
+(iv) Eqs.~\eqref{eq:t_opt_F}--\eqref{eq:L_opt_F} agree with a numerical minimisation over $\alpha$ to $10^{-4}$.
+
+\section{Numerical results}
+Figures~\ref{fig:tuned_lam1}--\ref{fig:tuned_lam2} repeat the tuned comparison of the report (fig.~9) for method A and the Fisher estimator: each method is tuned on the simulated unbiased loss ($n = 400$, 10 samples, $\mu_R \in [10^{-2}, 10^4]$, $\alpha \in [0,1]$); lines are the theory of Eqs.~\eqref{eq:overlaps_F}--\eqref{eq:L_opt_F} for the Fisher estimator and of the report for method A. Theory and simulations agree. Along these three sweeps, the tuned loss of the Fisher estimator is never above the one of method A, and is lower by up to $\approx 0.2$--$0.3$ when both tasks are detectable and weakly correlated ($\lambda_1 \approx 1.5$--$3.5$ at $\lambda_2 = 2$, $\rho \approx 0.1$--$0.6$, $\lambda_2 \approx 1.5$--$3.5$ at $\lambda_1 = 3$). When one task is below threshold or $\rho$ is large, the two coincide. The optimal $\alpha^*$ is smooth, whereas $\mu_R^*$ of method A jumps when its top eigenvector switches outlier. Where a task is below threshold, the loss is almost flat in the parameter, so the simulated tuned parameters are noisy there without effect on the loss.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig/tuned_vs_lam1.png}
+    \caption{Tuned unbiased loss (a) and tuned parameters (b) of method A and of the Fisher estimator vs $\lambda_1$ ($\lambda_2 = 2$, $\rho = 0.2$). Points: simulations, lines: theory, dashed: $-2\theta_+$.}
+    \label{fig:tuned_lam1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig/tuned_vs_rho.png}
+    \caption{Same as Fig.~\ref{fig:tuned_lam1} vs $\rho$ ($\lambda_1 = 3$, $\lambda_2 = 2$).}
+    \label{fig:tuned_rho}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\linewidth]{fig/tuned_vs_lam2.png}
+    \caption{Same as Fig.~\ref{fig:tuned_lam1} vs $\lambda_2$ ($\lambda_1 = 3$, $\rho = 0.2$).}
+    \label{fig:tuned_lam2}
+\end{figure}
+
+\noindent
+Figures~\ref{fig:gap_low}--\ref{fig:gap_high} compare the Fisher estimator with the naive method in the $(\lambda_1, \lambda_2)$ plane (theory, $\Delta = \Leval^{*,\mathrm{naive}} - \Leval^{*,\mathrm{Fisher}}$, blue: Fisher better), as fig.~10 of the report. For weak correlations ($\rho \le 0.3$), the Fisher estimator is better almost everywhere both tasks are detectable ($\Delta$ up to $0.53$, $0.60$, $0.55$ for $\rho = 0.1, 0.2, 0.3$), and the naive method is better only by less than $0.02$. For strong correlations, the naive method wins near the thresholds ($\Delta$ down to $-0.33$, $-1.05$, $-1.69$ for $\rho = 0.5, 0.7, 0.9$): mixing the observations creates a spike $\theta_+ > 1$ even when $\lambda_1, \lambda_2 \le 1$, whereas the Fisher estimator only combines what each task detects on its own. The Fisher estimator remains better when both tasks are strong ($\Delta$ up to $0.24$, $0.09$, $0.01$).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig/gap_naive_fisher_low.png}
+    \caption{$\Delta = \Leval^{*,\mathrm{naive}} - \Leval^{*,\mathrm{Fisher}}$ (theory) for $\rho = 0.1, 0.2, 0.3$. Solid (dashed) line: $\Delta = +0.01$ ($-0.01$); dotted: BBP thresholds.}
+    \label{fig:gap_low}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth]{fig/gap_naive_fisher_high.png}
+    \caption{Same as Fig.~\ref{fig:gap_low} for $\rho = 0.5, 0.7, 0.9$.}
+    \label{fig:gap_high}
+\end{figure}
+
+\end{document}

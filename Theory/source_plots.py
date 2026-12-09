@@ -558,3 +558,187 @@ def overlap_naive_grid(lam1_values, rho_values, lam2, n, reps, alpha=np.sqrt(0.5
             a = alpha * lam1
             Z1[i, j], Z2[i, j] = sample_overlaps(n, a, b, rho, reps, alpha)
     return Z1, Z2
+
+
+
+# ---------------------------------------------------------------- naive: top 2 eigenvalues of Y_naive and overlaps of the top eigenvector
+# used by plot_maker_naive.py
+
+def naive_one_draw(n, a, b, rho, alpha=np.sqrt(0.5)):
+    """One draw of Y_naive = alpha Y1 + sqrt(1 - alpha^2) Y2 (a = alpha lam1, b = sqrt(1 - alpha^2) lam2).
+    Returns [2 largest eigenvalues (descending), |<v,x1>|, |<v,x2>|], v = top eigenvector."""
+    S = make(n, a, b, rho, alpha)
+    w, V = top2(S.naive_matrix)
+    return np.array([w[0], w[1], sts.overlap(S.get_x1(), V[:, 0]), sts.overlap(S.get_x2(), V[:, 0])])
+
+
+def naive_sweep(vary, values, n, a, b, rho, reps):
+    """naive_one_draw for every value of vary in {"a", "b", "rho"}: array (len(values), reps, 4)."""
+    out = np.zeros((len(values), reps, 4))
+    for j, v in enumerate(values):
+        p = dict(a=a, b=b, rho=rho)
+        p[vary] = v
+        for r in range(reps):
+            out[j, r] = naive_one_draw(n, p["a"], p["b"], p["rho"])
+    return out
+
+
+# ---------------------------------------------------------------- matrices A_+ / A_-: 3 eigenvalues and overlaps <u_l, x_i>
+# used by plot_maker_Apm.py
+
+def Apm_one_draw(n, lam1, lam2, rho, mus, alpha=np.sqrt(0.5)):
+    """One draw (Y1, Y2, x1, x2), and for every mu in mus the matrix A = Y2 + 2 mu F1(x_hat) (S.A), x_hat = top eigvec of Y1.
+    u_1, u_2, u_3 = eigenvectors of A with eigenvalues:
+        mu > 0 (A_+): 3 largest
+        mu < 0 (A_-): largest, smallest, second largest
+    x3 = (x_hat - <x_hat,x1> x1) / norm (direction of x_hat orthogonal to x1).
+    Returns array (len(mus), 3, 4): [l, 0] = eigenvalue of u_l, [l, 1 + i] = |<u_l, x_i>| (i = 1, 2, 3)."""
+    S = TwoSpikes(n, lam1, lam2, rho, alpha=alpha)
+    _, x_hat = S.top_eigenvector(S.Y1)
+    x1, x2 = S.get_x1(), S.get_x2()
+    x3 = x_hat - np.dot(x_hat, x1) * x1
+    x3 /= np.linalg.norm(x3)
+    out = np.zeros((len(mus), 3, 4))
+    for k, mu in enumerate(mus):
+        w, V = np.linalg.eigh(S.A(x_hat, mu))       # ascending
+        idx = [-1, -2, -3] if mu > 0 else [-1, 0, -2]
+        for l, i in enumerate(idx):
+            out[k, l] = [w[i], sts.overlap(x1, V[:, i]), sts.overlap(x2, V[:, i]), sts.overlap(x3, V[:, i])]
+    return out
+
+
+def Apm_sweep(vary, values, n, lam1, lam2, rho, mus, reps):
+    """Apm_one_draw for every value of vary in {"lam1", "lam2", "rho"}: array (len(values), reps, len(mus), 3, 4)."""
+    out = np.zeros((len(values), reps, len(mus), 3, 4))
+    for j, v in enumerate(values):
+        p = dict(lam1=lam1, lam2=lam2, rho=rho)
+        p[vary] = v
+        for r in range(reps):
+            out[j, r] = Apm_one_draw(n, p["lam1"], p["lam2"], p["rho"], mus)
+    return out
+
+
+def Apm_outliers_grid(lam1_values, lam2_values, rho, mus, n, reps, tol=0.1):
+    """Numbers of right (> 2 + tol) and left (< -2 - tol) eigenvalues of A, for every mu in mus, mean over reps.
+    Same draw for every mu. Array (len(mus), 2, len(lam2_values), len(lam1_values))."""
+    out = np.zeros((len(mus), 2, len(lam2_values), len(lam1_values)))
+    for i, lam2 in enumerate(lam2_values):
+        for j, lam1 in enumerate(lam1_values):
+            for _ in range(reps):
+                S = TwoSpikes(n, lam1, lam2, rho)
+                _, x_hat = S.top_eigenvector(S.Y1)
+                for k, mu in enumerate(mus):
+                    w = np.linalg.eigvalsh(S.A(x_hat, mu))
+                    out[k, 0, i, j] += np.sum(w > 2 + tol) / reps
+                    out[k, 1, i, j] += np.sum(w < -2 - tol) / reps
+    return out
+
+
+# ---------------------------------------------------------------- heat maps and "recovered signals" phase diagrams of naive, A and B
+# used by plot_maker_methods.py
+
+def overlaps_AB_one_draw(n, lam1, lam2, rho, mu_A, mu_B, alpha=np.sqrt(0.5)):
+    """One draw (Y1, Y2, x1, x2), x_hat = top eigvec of Y1, shared by method A (mu_A > 0) and method B (mu_B < 0).
+    A: top eigenvector of S.A(x_hat, mu_A) (as sample_overlaps_A).  B: solve_norm_constrained (as overlap_B_one_draw).
+    Returns [m1^A, m2^A, m1^B, m2^B]."""
+    S = TwoSpikes(n, lam1, lam2, rho, alpha=alpha)
+    _, x_hat = S.top_eigenvector(S.Y1)
+    x1, x2 = S.get_x1(), S.get_x2()
+    _, v = S.top_eigenvector(S.A(x_hat, mu_A))
+    b = 2 * mu_B * S.fisher_MS(x_hat, lam1) @ x_hat
+    x_B, _ = solve_norm_constrained(S.A(x_hat, mu_B), b)
+    return np.array([sts.overlap(x1, v), sts.overlap(x2, v), sts.overlap(x1, x_B), sts.overlap(x2, x_B)])
+
+
+def overlaps_AB_grid(lam1_values, y_values, y_name, lam2, rho, mu_A, mu_B, n, reps, alpha=np.sqrt(0.5)):
+    """Mean over reps of overlaps_AB_one_draw on the grid lam1_values x y_values, y_name = "rho" (lam2 fixed)
+    or "lam2" (rho fixed). Array (len(y_values), len(lam1_values), 4)."""
+    Z = np.zeros((len(y_values), len(lam1_values), 4))
+    for i, y in enumerate(y_values):
+        p = dict(lam2=lam2, rho=rho)
+        p[y_name] = y
+        for j, lam1 in enumerate(lam1_values):
+            for _ in range(reps):
+                Z[i, j] += overlaps_AB_one_draw(n, lam1, p["lam2"], p["rho"], mu_A, mu_B, alpha) / reps
+    return Z
+
+
+def naive_ab_grid(a_values, b_values, rho, n, reps, alpha=np.sqrt(0.5)):
+    """sample_overlaps on the grid a_values x b_values (rho fixed). Array (len(b_values), len(a_values), 2)."""
+    return np.array([[sample_overlaps(n, a, b, rho, reps, alpha) for a in a_values] for b in b_values])
+
+
+def overlaps_AB_sweep(vary, values, n, lam1, lam2, rho, mu_A, mu_B, reps, alpha=np.sqrt(0.5)):
+    """overlaps_AB_one_draw for every value of vary in {"lam1", "lam2", "rho"}: array (len(values), reps, 4)."""
+    out = np.zeros((len(values), reps, 4))
+    for j, v in enumerate(values):
+        p = dict(lam1=lam1, lam2=lam2, rho=rho)
+        p[vary] = v
+        for r in range(reps):
+            out[j, r] = overlaps_AB_one_draw(n, p["lam1"], p["lam2"], p["rho"], mu_A, mu_B, alpha)
+    return out
+
+
+# ---------------------------------------------------------------- tuned losses of naive, A, B (report section "optimal parameters")
+# used by plot_maker_section6.py
+
+def tuning_losses_one_draw(n, lam1, lam2, rho, alphas, mus, alpha=np.sqrt(0.5)):
+    """One draw (Y1, Y2, x1, x2) and fresh observations Y'_l = lam_l x_l x_l^T + Z'_l of the same signals.
+    Unbiased loss (minus the x-independent constants) -2 sum_l x^T Y'_l x of:
+        naive: top eigvec of a Y1 + sqrt(1 - a^2) Y2, for a in alphas
+        A    : top eigvec of S.A(x_hat, mu)              (mu = mu_R^A > 0), for mu in mus
+        B    : solve_norm_constrained(S.A(x_hat, -mu), b) (A_-, mu_R^B = mu > 0), for mu in mus
+    Returns (L_naive (len(alphas),), L_A (len(mus),), L_B (len(mus),))."""
+    S = TwoSpikes(n, lam1, lam2, rho, alpha=alpha)
+    Y1p = lam1 * np.outer(S.x1, S.x1) + S.symmetric_gaussian_matrix()
+    Y2p = lam2 * np.outer(S.x2, S.x2) + S.symmetric_gaussian_matrix()
+
+    def loss(x):
+        x = x / np.linalg.norm(x)
+        return -2 * (x @ Y1p @ x + x @ Y2p @ x)
+
+    L_naive = np.array([loss(S.top_eigenvector(a * S.Y1 + np.sqrt(1 - a ** 2) * S.Y2)[1]) for a in alphas])
+    _, x_hat = S.top_eigenvector(S.Y1)
+    F1x = S.fisher_MS(x_hat, lam1) @ x_hat
+    L_A = np.array([loss(S.top_eigenvector(S.A(x_hat, mu))[1]) for mu in mus])
+    L_B = np.array([loss(solve_norm_constrained(S.A(x_hat, -mu), -2 * mu * F1x)[0]) for mu in mus])
+    return L_naive, L_A, L_B
+
+
+def tuning_losses_sweep(vary, values, n, lam1, lam2, rho, alphas, mus, reps):
+    """tuning_losses_one_draw for every value of vary in {"lam1", "lam2", "rho"}.
+    Returns (L_naive (len(values), reps, len(alphas)), L_A, L_B (len(values), reps, len(mus)))."""
+    Ln = np.zeros((len(values), reps, len(alphas)))
+    LA = np.zeros((len(values), reps, len(mus)))
+    LB = np.zeros((len(values), reps, len(mus)))
+    for j, v in enumerate(values):
+        p = dict(lam1=lam1, lam2=lam2, rho=rho)
+        p[vary] = v
+        for r in range(reps):
+            Ln[j, r], LA[j, r], LB[j, r] = tuning_losses_one_draw(n, p["lam1"], p["lam2"], p["rho"], alphas, mus)
+    return Ln, LA, LB
+
+
+def tuned_overlaps_one_draw(n, lam1, lam2, rho, alpha_opt, muA, muB):
+    """One draw, overlaps (m1, m2) of naive (alpha = alpha_opt), method A (mu_R^A = muA > 0) and
+    method B (mu_R^B = muB > 0, A_- with mu = -muB), each at its (theoretical) tuned parameter.
+    Returns [m1_naive, m2_naive, m1_A, m2_A, m1_B, m2_B]."""
+    S = TwoSpikes(n, lam1, lam2, rho, alpha=alpha_opt)
+    x1, x2 = S.get_x1(), S.get_x2()
+    _, v_naive = S.top_eigenvector(S.naive_matrix)
+    _, x_hat = S.top_eigenvector(S.Y1)
+    _, v_A = S.top_eigenvector(S.A(x_hat, muA))
+    x_B, _ = solve_norm_constrained(S.A(x_hat, -muB), -2 * muB * S.fisher_MS(x_hat, lam1) @ x_hat)
+    return np.array([sts.overlap(x1, v) if k == 0 else sts.overlap(x2, v)
+                     for v in (v_naive, v_A, x_B) for k in (0, 1)])
+
+
+def tuned_overlaps_grid(lam1_values, rho_values, lam2, params, n, reps):
+    """Mean over reps of tuned_overlaps_one_draw on lam1_values x rho_values.
+    params[i, j] = (alpha*, mu_R^A*, mu_R^B*) at (rho_values[i], lam1_values[j]). Array (len(rho), len(lam1), 6)."""
+    Z = np.zeros((len(rho_values), len(lam1_values), 6))
+    for i, rho in enumerate(rho_values):
+        for j, lam1 in enumerate(lam1_values):
+            for _ in range(reps):
+                Z[i, j] += tuned_overlaps_one_draw(n, lam1, lam2, rho, *params[i, j]) / reps
+    return Z

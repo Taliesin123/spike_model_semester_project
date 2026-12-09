@@ -138,16 +138,14 @@ class TwoSpikes:
     def fisher_MS(self, x, lam):
         """Fisher information matrix F(x) used for the regularizer."""
         N = self.N
-        return ((lam - 1) ** 2 + 1.0 / N) * np.outer(x, x) + np.eye(N) / N
-
-    def Hess(self, theta):
-        """Theoretical Hessian of the Method-A objective at ``theta``."""
-        return self.Y2 - np.eye(self.N) + 2 * self.mu * self.fisher_MS(theta, self.lam1)
+        return ((lam - 1) ** 2) * np.outer(x, x) 
 
     # ----- estimators -------------------------------------------------
     def compute_theta1(self):
-        """Step-1 estimate of x1 from Y1 (top eigenvector)."""
-        self.theta["1"] = self.power_iteration(self.Y1)
+        """Step-1 estimate of x1 from Y1 (top eigenvector).
+        eigh instead of power_iteration: power_iteration (50 iterations, start = ones) does not converge
+        when the gap lam1 + 1/lam1 - 2 is small (lam1 close to 1), and picks the largest |eigenvalue|."""
+        _, self.theta["1"] = self.top_eigenvector(self.Y1)
         return self.theta["1"]
 
     def compute_naive(self):
@@ -158,9 +156,9 @@ class TwoSpikes:
         return self.theta["naive"]
 
     def A(self,x1,mu):
+        """A = Y2 + 2 mu F1 (report: A_+ for method A with mu = mu_R^A > 0, A_- for method B with mu = -mu_R^B < 0)."""
         F1 = self.fisher_MS(x1, self.lam1)
-        N = self.N
-        A = self.Y2 - np.eye(N) + 2 * mu * F1
+        A = self.Y2 + 2 * mu * F1
         return A
     
     def x_fisher(self, method, solve=True):
@@ -186,6 +184,8 @@ class TwoSpikes:
 
         if "B" in method:
             # Method B: norm-constrained solve (A - lam*I) theta = b
+            # Convention: mu < 0 for method B (A = A_-, mu = -mu_R^B). With b = 2 mu F1 x_hat, the solver returns
+            # theta = (lam I - A)^{-1} b = - x_B of the report: same estimator up to a global sign (overlaps, losses unchanged).
             F1 = self.fisher_MS(self.theta["1"], self.lam1)     # <- added
             b = 2 * mu * F1 @ self.theta["1"]
           
