@@ -269,13 +269,56 @@ def heat_small(method, k, rho=RHO_SMALL, mode="report"):
     ss.save(fig, f"heat_theory_tuned_{method}_m{k}_rho={rho}_lam_max={LAM_SMALL[1]}_{mode}", DIR_PLOTS)
 
 
+# ---------------------------------------------------------------- fig. 7: biased / unbiased loss vs alpha (naive) or mu_R (A, B)
+# Same as plot_maker_cel.loss_naive_vs_alpha / loss_fisher_vs_mu (functions reused), but method B with A_-
+# (simulations with mu = -mu_R^B, theory overlap_B_theory_signed(..., sign=-1)) and a mu_R grid up to 1e3 for B.
+import plot_maker_cel as pmc
+
+LOSS_PAR = dict(n=800, lam1=3.0, lam2=2.0, rho=0.5, M=20)
+LOSS_GRID = {"naive": np.linspace(0.0, 1.0, 26), "A": np.geomspace(0.02, 5, 26), "B": np.geomspace(0.02, 1000, 31)}
+
+
+def loss_vs_param(method, mode="report"):
+    """Biased loss, unbiased loss (fresh noise), -2 sum lam_l m_l^2 (num. and theory) vs alpha (naive) or mu_R (A, B),
+    with the minimiser of every curve. Same M samples for every value of the parameter. Cached."""
+    ss.set_style(mode)
+    n, lam1, lam2, rho, M = (LOSS_PAR[k] for k in ("n", "lam1", "lam2", "rho", "M"))
+    x = LOSS_GRID[method]
+    tag = f"lam1={lam1}_lam2={lam2}_rho={rho}"
+    if method == "naive":
+        sims = cached(f"sims_loss_naive_vs_alpha_{tag}_n={n}_M={M}", x, lambda: pmc._sims_naive(n, lam1, lam2, rho, M, x))
+        x_th = np.linspace(0, 1, 501)
+        th = np.array([sts.losses_theory(*sts.naive_theory(a, lam1, lam2, rho), lam1, lam2) for a in x_th]).T
+    else:
+        sign = 1 if method == "A" else -1                     # method B: mu = -mu_R^B (A_-)
+        sims = cached(f"sims_loss_{method}_vs_mu_{tag}_n={n}_M={M}", x,
+                      lambda: pmc._sims_fisher(method, n, lam1, lam2, rho, M, sign * x))
+        x_th = np.geomspace(x[0], x[-1], 501)
+        if method == "A":
+            th = np.array([sts.losses_theory(*sts.methodA_theory(m, lam1, lam2, rho), lam1, lam2) for m in x_th]).T
+        else:
+            ov = np.array([sts.overlap_B_theory_signed(lam1, lam2, rho, m, None, -1) for m in x_th])
+            th = (-2 * (lam1 * ov[:, 0] ** 2 + lam2 * ov[:, 1] ** 2), None)     # no biased-loss theory for B
+    print(f"{method}:")
+    fig, ax = ss.figure(width=0.7, aspect=1.0)
+    if method == "naive":
+        pmc._plot_losses(ax, x, sims, x_th, th, r"$\alpha$", r"\alpha")
+    else:
+        pmc._plot_losses(ax, x, sims, x_th, th, rf"$\mu_R^{method}$", r"{\mu_R}")
+        ax.set_xscale("log")
+    fig.legend(*ax.get_legend_handles_labels(), loc="outside lower center", ncol=1)
+    name = "alpha" if method == "naive" else "mu"
+    ss.save(fig, f"loss_biased_{method}_vs_{name}_{tag}_n={n}_{mode}", DIR_PLOTS)
+
+
 if __name__ == "__main__":
     # python plot_maker_section6.py              -> all (report style)
     # python plot_maker_section6.py gap slides   -> only the gap heat maps, presentation style
-    # todo: gap (A vs B), gap_naive (naive vs A), heat_tuned, heat_small (theory m1, m2 of tuned naive / A, rho = 0.1, 0.5), tuned (fig. 8)
+    # todo: gap (A vs B), gap_naive (naive vs A), heat_tuned, heat_small (theory m1, m2 of tuned naive / A, rho = 0.1, 0.5),
+    #       loss_param (fig. 7: losses vs alpha / mu_R), tuned (fig. 8)
     args = sys.argv[1:]
     mode = "presentation" if "slides" in args else "report"
-    todo = [a for a in args if a != "slides"] or ["gap", "gap_naive", "heat_tuned", "heat_small", "tuned"]
+    todo = [a for a in args if a != "slides"] or ["gap", "gap_naive", "heat_tuned", "heat_small", "loss_param", "tuned"]
     for rhos in ((0.1, 0.2, 0.3), (0.5, 0.7, 0.9)):
         if "gap" in todo: gap("A", "B", rhos, mode)
         if "gap_naive" in todo: gap("naive", "A", rhos, mode)
@@ -287,6 +330,9 @@ if __name__ == "__main__":
         for method, rho in (("A", 0.1), ("A", 0.5), ("naive", 0.1), ("naive", 0.5)):
             for k in (1, 2):
                 heat_small(method, k, rho, mode)
+    if "loss_param" in todo:
+        for method in ("naive", "A", "B"):
+            loss_vs_param(method, mode)
     if "tuned" in todo:
         for vary in ("lam1", "lam2", "rho"):
             tuned(vary, mode)
